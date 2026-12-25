@@ -24,6 +24,15 @@ export interface Chapter {
   videos: Video[];
 }
 
+export interface BatchAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  date: string;
+  imageUrl?: string; // supports /public images or external URLs
+  isPinned?: boolean;
+}
+
 export interface Batch {
   slug: string;
   title: string;
@@ -31,6 +40,7 @@ export interface Batch {
   badge: BatchBadge;
   status: BatchStatus;
   chapters: Chapter[];
+  announcements?: BatchAnnouncement[];
 }
 
 export const batches: Batch[] = [
@@ -41,6 +51,16 @@ export const batches: Batch[] = [
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcL-TUCgjAIqU5f5lMOmvBMrpXCgZFjVR8TdOGt79KZrPv0i657F_19x91&s=10",
     badge: "FREE",
     status: "live",
+    announcements: [
+      {
+        id: "ann-01",
+        title: "Welcome to Spoken English by Anaa Ma'am",
+        message:
+          "Watch lectures in sequence and download attached class notes PDFs after each session for daily speaking practice.",
+        date: "30 Apr 2026",
+        isPinned: true,
+      },
+    ],
     chapters: [
       {
         id: "ch-1",
@@ -90,6 +110,15 @@ export const batches: Batch[] = [
         ],
       },
     ],
+  },
+  {
+    slug: "upcoming-batch",
+    title: "Video Editing by Khushal Sir",
+    thumbnail:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSp6ue3cSzgLHP8jVDxwouY2wTJnxC20iRcrmC-GTnSim6F0nTk649ynzw&s=10",
+    badge: "COMING SOON",
+    status: "coming-soon",
+    chapters: [],
   },
 ];
 

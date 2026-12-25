@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { UserMenu } from "./UserMenu";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarProps {
   variant?: "search" | "nav";
@@ -18,61 +21,102 @@ export function Navbar({
 }: NavbarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const isNotes = searchParams.get("tab") === "Notes";
 
+  useEffect(() => {
+    if (variant !== "search") return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (!isTyping && e.key === "/") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [variant]);
+
   const navLinks = [
-    { label: "Home", href: "/", active: pathname === "/" },
+    { label: "HOME", href: "/", active: pathname === "/" },
     {
-      label: "Batches",
+      label: "BATCHES",
       href: "/batch/spoken-english",
       active: pathname.startsWith("/batch") && !isNotes,
     },
     {
-      label: "Notes",
+      label: "NOTES",
       href: "/batch/spoken-english?tab=Notes",
       active: pathname.startsWith("/batch") && isNotes,
     },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.04] bg-[#101118]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center gap-2">
+    <header className="sticky top-0 z-40 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)]">
+      <div className="mx-auto grid h-14 max-w-5xl grid-cols-[auto_1fr_auto] items-stretch border-x border-[var(--grid-line)]">
+        {/* Left Cell: Brand Lockup */}
+        <div className="flex items-center gap-2.5 border-r border-[var(--grid-line)] px-3 sm:gap-3 sm:px-5">
           <Link
             href="/"
-            className="font-display text-xl font-bold tracking-tight text-white"
+            className="group flex items-center gap-2.5 focus:outline-none"
           >
-            {siteConfig.brandName}
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 bg-[var(--accent)] transition-colors group-hover:bg-[var(--accent-hover)]"
+            />
+            <span className="font-display text-base font-bold uppercase tracking-tight text-[var(--text-primary)] sm:text-lg">
+              {siteConfig.brandName}
+            </span>
           </Link>
-          <span className="rounded-full border border-white/[0.08] bg-[#12141c] px-2 py-0.5 text-[11px] font-medium text-zinc-400 shadow-[inset_1px_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:border-[#7868f5]/50 hover:text-white">
-            by Arpit
+
+          <span className="hidden border border-[var(--grid-line)] bg-[var(--bg-badge)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] sm:inline-block">
+            BY ARPIT
           </span>
         </div>
 
+        {/* Center Cell: Search or Nav */}
         {variant === "search" ? (
-          <div className="hidden w-full max-w-md sm:block">
-            <input
-              type="search"
-              value={searchValue ?? ""}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              placeholder="Search batches..."
-              aria-label="Search batches"
-              className="neu-inset w-full rounded-full px-5 py-2.5 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#7868f5]/60"
-            />
+          <div className="flex items-center border-r border-[var(--grid-line)] px-3 sm:px-5">
+            <div className="hidden w-full items-center gap-2.5 sm:flex">
+              <Search
+                className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchValue ?? ""}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                placeholder="SEARCH BATCHES..."
+                aria-label="Search batches"
+                className="w-full bg-transparent font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              />
+              <kbd className="hidden shrink-0 border border-[var(--grid-line)] bg-[var(--bg-surface-hover)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--text-muted)] md:inline-block">
+                /
+              </kbd>
+            </div>
           </div>
         ) : (
           <nav
             aria-label="Primary"
-            className="neu-raised flex items-center gap-1 rounded-full px-3 py-1.5 sm:gap-6 sm:px-6"
+            className="flex items-center justify-center gap-1 border-r border-[var(--grid-line)] px-2 sm:gap-4 sm:px-5"
           >
             {navLinks.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors sm:text-sm ${
+                className={`px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
                   item.active
-                    ? "text-[#8b7cf6]"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}
@@ -81,7 +125,11 @@ export function Navbar({
           </nav>
         )}
 
-        <UserMenu />
+        {/* Right Cell: Theme Switch + User Chip */}
+        <div className="flex shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4">
+          <ThemeToggle />
+          <UserMenu />
+        </div>
       </div>
     </header>
   );

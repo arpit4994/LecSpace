@@ -1,105 +1,133 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg-frame: #E4E4E4;
+  --bg-canvas: #E4E4E4;
+  --bg-surface-hover: #ECECEC;
+  --bg-badge: #ECECEC;
+  --grid-line: rgba(24, 24, 27, 0.14);
+  --grid-line-strong: rgba(24, 24, 27, 0.28);
+  --text-primary: #111113;
+  --text-muted: #52525b;
+  --accent: #ff5a1f;
+  --accent-hover: #e04810;
+  --accent-fg: #ffffff;
+  --track-bg: #d4d4d8;
+  --thumb-brightness: 1;
+  --overlay-scrim: rgba(17, 17, 19, 0.65);
+}
+
+[data-theme="dark"] {
+  --bg-frame: #131315;
+  --bg-canvas: #161618;
+  --bg-surface-hover: #1b1b1e;
+  --bg-badge: #1f1f23;
+  --grid-line: rgba(255, 255, 255, 0.08);
+  --grid-line-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #e4e4e7;
+  --text-muted: #9ca3af;
+  --accent: #e06c44;
+  --accent-hover: #c95b35;
+  --accent-fg: #161618;
+  --track-bg: #27272a;
+  --thumb-brightness: 0.92;
+  --overlay-scrim: rgba(22, 22, 24, 0.85);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #101118;
-    color: #F3F4F6;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: #101118;
-    background-image: radial-gradient(
-      ellipse 80% 45% at 50% 0%,
-      rgba(108, 92, 231, 0.08),
-      transparent
-    );
-    background-attachment: fixed;
-    color: #F3F4F6;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background-color: rgba(120, 104, 245, 0.35);
-    color: #FFFFFF;
+    background-color: var(--accent);
+    color: var(--accent-fg);
   }
 }
 
-.neu-raised {
-  background: linear-gradient(180deg, #1c1f2b 0%, #181a24 100%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow:
-    0 14px 30px -12px rgba(0, 0, 0, 0.72),
-    0 4px 10px -4px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+.blueprint-grid-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 25% 180px;
 }
 
-.neu-raised-hover {
-  transition: transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+.blueprint-thumb {
+  filter: brightness(var(--thumb-brightness));
+  transition: filter 150ms ease-out;
 }
 
-.neu-raised-hover:hover {
-  transform: translateY(-1px);
-  border-color: rgba(120, 104, 245, 0.4);
-  box-shadow:
-    0 18px 36px -12px rgba(0, 0, 0, 0.8),
-    0 6px 14px -4px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+.group:hover .blueprint-thumb,
+.blueprint-thumb:hover {
+  filter: brightness(1);
 }
 
-.neu-inset {
-  background-color: #12141c;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  box-shadow:
-    inset 3px 3px 8px rgba(0, 0, 0, 0.7),
-    inset -1px -1px 4px rgba(255, 255, 255, 0.04);
+.brutal-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
 }
 
-.neu-pill-active {
-  background: linear-gradient(180deg, #7868f5 0%, #5b4be0 100%);
-  box-shadow:
-    0 6px 18px rgba(108, 92, 231, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: transform 120ms ease-out, box-shadow 120ms ease-out, filter 120ms ease-out;
+.brutal-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  transition: background-color 120ms ease-out, transform 100ms ease-out;
 }
 
-.neu-pill-active:hover {
-  filter: brightness(1.06);
+.brutal-btn-primary:hover {
+  background-color: var(--accent-hover);
 }
 
-.neu-pill-active:active {
-  transform: translateY(1px);
-  box-shadow:
-    0 3px 10px rgba(108, 92, 231, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+.brutal-btn-primary:active {
+  transform: scale(0.98);
 }
 
-.neu-pill-muted {
-  background: linear-gradient(180deg, #212432 0%, #1a1c27 100%);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
-  transition: transform 120ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
+.brutal-btn-secondary {
+  background-color: var(--bg-badge);
+  color: var(--text-primary);
+  border: 1px solid var(--grid-line-strong);
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 100ms ease-out;
 }
 
-.neu-pill-muted:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: linear-gradient(180deg, #272b3b 0%, #1f222f 100%);
+.brutal-btn-secondary:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--text-muted);
 }
 
-.neu-pill-muted:active {
-  transform: translateY(1px);
+.brutal-btn-secondary:active {
+  transform: scale(0.98);
 }
 
 .dark-scroll::-webkit-scrollbar {
@@ -108,14 +136,13 @@
 }
 
 .dark-scroll::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-canvas);
 }
 
 .dark-scroll::-webkit-scrollbar-thumb {
-  background: #2c2f40;
-  border-radius: 9999px;
+  background: var(--track-bg);
 }
 
 .dark-scroll::-webkit-scrollbar-thumb:hover {
-  background: #3d4158;
+  background: var(--text-muted);
 }

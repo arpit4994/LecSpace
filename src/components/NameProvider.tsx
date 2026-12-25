@@ -12,7 +12,7 @@ import {
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { DeveloperBadge, FloatingDeveloperPill } from "./DeveloperCredit";
+import { DeveloperBadge } from "./DeveloperCredit";
 
 const STORAGE_KEY = "lecspace_user_name";
 
@@ -76,7 +76,6 @@ export function NameProvider({ children }: { children: ReactNode }) {
       <MotionConfig reducedMotion="user">
         <NameContext.Provider value={value}>
           {children}
-          <FloatingDeveloperPill />
 
           <AnimatePresence>
             {showWelcome && (
@@ -87,43 +86,44 @@ export function NameProvider({ children }: { children: ReactNode }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18, ease: "easeOut" }}
-                className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[#15161d]/95 px-4"
+                transition={{ duration: 0.15, ease: "easeOut" }}
+                className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[var(--overlay-scrim)] px-4"
               >
                 <m.div
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="neu-raised relative w-full max-w-md rounded-3xl p-7 sm:p-8"
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="relative w-full max-w-md border border-[var(--grid-line-strong)] bg-[var(--bg-surface-hover)] p-7 sm:p-8"
                 >
                   {isEditing && name && (
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
                       aria-label="Close"
-                      className="absolute top-4 right-4 rounded-full p-2 text-zinc-400 transition-colors hover:bg-[#232532] hover:text-white"
+                      className="brutal-btn-secondary absolute top-4 right-4 p-2"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   )}
 
-                  <div className="mb-6 flex items-center justify-between gap-2">
-                    <span className="font-display text-xl font-bold tracking-tight text-white">
+                  <div className="mb-6 flex items-center gap-2.5">
+                    <span className="h-3.5 w-3.5 bg-[var(--accent)]" aria-hidden="true" />
+                    <span className="font-display text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">
                       {siteConfig.brandName}
                     </span>
                   </div>
 
                   <h1
                     id="welcome-heading"
-                    className="font-display text-2xl font-bold text-white"
+                    className="font-display text-2xl font-bold uppercase tracking-tight text-[var(--text-primary)]"
                   >
-                    {isEditing ? "Update your name" : "Welcome to LecSpace"}
+                    {isEditing ? "UPDATE YOUR NAME" : "WELCOME TO LECSPACE"}
                   </h1>
-                  <p className="mt-1.5 text-sm text-zinc-400">
+                  <p className="mt-1.5 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
                     {isEditing
-                      ? "Change how your name appears in the top bar."
-                      : "Enter your first name to start learning."}
+                      ? "CHANGE HOW YOUR NAME APPEARS IN THE TOP BAR."
+                      : "ENTER YOUR FIRST NAME TO START LEARNING."}
                   </p>
 
                   <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -138,17 +138,17 @@ export function NameProvider({ children }: { children: ReactNode }) {
                         maxLength={40}
                         value={draftName}
                         onChange={(e) => setDraftName(e.target.value)}
-                        placeholder="Your first name"
+                        placeholder="YOUR FIRST NAME"
                         required
-                        className="neu-inset w-full rounded-full px-5 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#7868f5]"
+                        className="w-full border border-[var(--grid-line-strong)] bg-[var(--bg-canvas)] px-4 py-3 font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="neu-pill-active flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white"
+                      className="brutal-btn-primary flex w-full items-center justify-center gap-2 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider"
                     >
-                      <span>{isEditing ? "Save Name" : "Continue"}</span>
+                      <span>{isEditing ? "SAVE NAME" : "CONTINUE"}</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
 

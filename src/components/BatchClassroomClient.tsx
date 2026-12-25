@@ -3,13 +3,16 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { m } from "framer-motion";
 import { Download } from "lucide-react";
 import { getBatchVideoCount, type Batch } from "@/data/batches";
 import { useBatchProgress } from "@/hooks/useBatchProgress";
 import { Navbar } from "./Navbar";
 import { BatchArtworkTile } from "./BatchArtworkTile";
 import { SiteFooter } from "./DeveloperCredit";
+import {
+  AnnouncementsButton,
+  BatchAnnouncementsModal,
+} from "./BatchAnnouncementsModal";
 
 type SyllabusTab =
   | "All"
@@ -27,13 +30,6 @@ const TABS: SyllabusTab[] = [
   "DPP PDFs",
   "DPP videos",
 ];
-
-const TILE_GRADIENTS = [
-  "from-[#3b3596] to-[#23205e]",
-  "from-[#16657a] to-[#0f3f4c]",
-  "from-[#7a265f] to-[#471638]",
-  "from-[#5b4b24] to-[#342b14]",
-] as const;
 
 interface BatchClassroomClientProps {
   batch: Batch;
@@ -53,6 +49,7 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
 
   const [search, setSearch] = useState("");
   const [activeChapterId, setActiveChapterId] = useState<string>("all");
+  const [announcementsOpen, setAnnouncementsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<SyllabusTab>(
     initialTabParam === "Notes" ? "Notes" : "All"
   );
@@ -100,66 +97,89 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
   }, [batch.chapters, activeChapterId, activeTab, search]);
 
   return (
-    <div className="flex min-h-screen flex-col text-[#F3F4F6]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Navbar variant="search" searchValue={search} onSearchChange={setSearch} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Top Batch Summary Card with Left Artwork Thumbnail */}
-        <section className="neu-raised flex flex-col justify-between gap-5 rounded-2xl p-5 sm:p-6 md:flex-row md:items-center">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <main className="blueprint-grid-bg mx-auto w-full max-w-5xl flex-1 border-x border-[var(--grid-line)]">
+        {/* Top Batch Summary Header Cell */}
+        <section className="flex flex-col justify-between gap-6 border-b border-[var(--grid-line)] p-6 md:flex-row md:items-center">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <BatchArtworkTile
               badge={batch.badge}
+              status={batch.status}
               thumbnail={batch.thumbnail}
               title={batch.title}
               size="banner"
             />
 
             <div>
-              <h1 className="font-display text-xl font-bold text-white sm:text-2xl">
+              <div className="flex items-center gap-2">
+                <span
+                  className="h-2 w-2 bg-[var(--accent)]"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  BATCH // {batch.badge}
+                </span>
+              </div>
+              <h1 className="mt-1.5 font-display text-2xl font-bold uppercase tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {batch.title}
               </h1>
-              <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">
-                Free batch &bull; {totalCount}{" "}
-                {totalCount === 1 ? "video" : "videos"} &bull;{" "}
-                {batch.chapters.length}{" "}
-                {batch.chapters.length === 1 ? "chapter" : "chapters"}
+              <p className="mt-1 font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                {String(totalCount).padStart(2, "0")}{" "}
+                {totalCount === 1 ? "VIDEO" : "VIDEOS"} {"//"}{" "}
+                {String(batch.chapters.length).padStart(2, "0")}{" "}
+                {batch.chapters.length === 1 ? "CHAPTER" : "CHAPTERS"}
               </p>
             </div>
           </div>
 
-          <div className="w-full shrink-0 md:w-56">
-            <div className="neu-inset h-2 w-full overflow-hidden rounded-full">
-              <div
-                className="h-full origin-left rounded-full bg-gradient-to-r from-[#7868f5] to-[#5b4be0] shadow-[0_0_12px_rgba(120,104,245,0.55)] transition-transform duration-200 ease-out"
-                style={{ transform: `scaleX(${percent / 100})` }}
-              />
+          <div className="flex w-full shrink-0 flex-col gap-3 md:w-64 md:items-end">
+            <AnnouncementsButton
+              hasAnnouncements={(batch.announcements?.length ?? 0) > 0}
+              onClick={() => setAnnouncementsOpen(true)}
+              compact
+            />
+
+            <div className="w-full">
+              <div className="h-2 w-full bg-[var(--track-bg)]">
+                <div
+                  className="h-full origin-left bg-[var(--accent)] transition-transform duration-200 ease-out"
+                  style={{ transform: `scaleX(${percent / 100})` }}
+                />
+              </div>
+              <p className="mt-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] md:text-right">
+                {completedCount} OF {totalCount} DONE ({percent}%)
+              </p>
             </div>
-            <p className="mt-2 text-xs text-zinc-400 md:text-right">
-              {completedCount} of {totalCount} done ({percent}%)
-            </p>
           </div>
         </section>
 
+        <BatchAnnouncementsModal
+          batch={announcementsOpen ? batch : null}
+          onClose={() => setAnnouncementsOpen(false)}
+        />
+
         {/* Split Syllabus Workspace */}
-        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)]">
           {/* Left Chapters Panel */}
-          <aside className="neu-raised w-full shrink-0 rounded-2xl p-5 lg:w-[270px]">
+          <aside className="border-b border-[var(--grid-line)] p-5 lg:border-r lg:border-b-0">
             <button
               type="button"
               onClick={() => setActiveChapterId("all")}
-              className={`text-left text-xs font-semibold transition-colors ${
+              className={`font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 activeChapterId === "all"
-                  ? "text-white"
-                  : "text-zinc-400 hover:text-white"
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              All chapters
+              ALL CHAPTERS
             </button>
 
             <div className="mt-4 space-y-2.5">
               {batch.chapters.map((chapter) => {
                 const isSelected = activeChapterId === chapter.id;
-                const showRecessed =
+                const showActive =
                   isSelected ||
                   (activeChapterId === "all" &&
                     batch.chapters[0]?.id === chapter.id);
@@ -173,16 +193,16 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                         prev === chapter.id ? "all" : chapter.id
                       )
                     }
-                    className={`w-full rounded-xl p-3.5 text-left transition-all ${
-                      showRecessed
-                        ? "neu-inset"
-                        : "neu-pill-muted"
+                    className={`w-full border p-3.5 text-left transition-colors ${
+                      showActive
+                        ? "border-[var(--accent)] bg-[var(--bg-surface-hover)]"
+                        : "border-[var(--grid-line)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)]"
                     }`}
                   >
-                    <p className="text-xs font-bold text-[#7c6cf0]">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                       {chapter.code.replace(" - ", " ")}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-white">
+                    <p className="mt-1 font-display text-sm font-bold tracking-tight text-[var(--text-primary)]">
                       {chapter.title}
                     </p>
                   </button>
@@ -191,9 +211,9 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
             </div>
           </aside>
 
-          {/* Right Filter Pills + Fixed-Grid Lecture Rows */}
-          <section className="min-w-0 flex-1">
-            <div className="dark-scroll flex items-center gap-2.5 overflow-x-auto pb-2">
+          {/* Right Filter Tabs + Fixed-Grid Lecture Rows */}
+          <section className="min-w-0">
+            <div className="dark-scroll flex items-center overflow-x-auto border-b border-[var(--grid-line)]">
               {TABS.map((tab) => {
                 const isActive = activeTab === tab;
                 return (
@@ -201,10 +221,10 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
+                    className={`shrink-0 border-r border-[var(--grid-line)] px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                       isActive
-                        ? "neu-pill-active text-white"
-                        : "neu-pill-muted text-zinc-300 hover:text-white"
+                        ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                        : "bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {tab}
@@ -213,51 +233,43 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
               })}
             </div>
 
-            <m.div
-              key={`${activeTab}-${activeChapterId}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="mt-5 space-y-4"
-            >
+            <div>
               {visibleVideos.length === 0 ? (
-                <div className="neu-raised rounded-2xl p-10 text-center">
-                  <p className="text-sm font-medium text-zinc-400">
-                    No {activeTab.toLowerCase()} in this view yet.
+                <div className="border-b border-[var(--grid-line)] p-12 text-center">
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    NO {activeTab.toUpperCase()} IN THIS VIEW YET.
                   </p>
                 </div>
               ) : (
                 visibleVideos.map((video, idx) => {
                   const epNum = String(idx + 1).padStart(2, "0");
                   const completed = isHydrated && isCompleted(video.id);
-                  const gradClass =
-                    TILE_GRADIENTS[idx % TILE_GRADIENTS.length];
 
                   return (
                     <article
                       key={video.id}
-                      className="neu-raised neu-raised-hover grid grid-cols-1 items-center gap-4 rounded-2xl p-4 sm:grid-cols-[88px_minmax(0,1fr)_auto]"
+                      className="grid grid-cols-1 items-center gap-4 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] p-4 transition-colors hover:bg-[var(--bg-surface-hover)] sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:px-6"
                     >
-                      {/* Col 1: Fixed 88px Gradient Index Tile */}
+                      {/* Col 1: Fixed 88px Sharp Index Tile */}
                       <Link
                         href={`/batch/${batch.slug}/watch/${video.id}`}
-                        className={`flex h-14 w-[88px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${gradClass} font-display text-lg font-bold text-white shadow-[0_6px_16px_rgba(0,0,0,0.35)]`}
+                        className="flex h-14 w-[88px] shrink-0 items-center justify-center border border-[var(--grid-line-strong)] bg-[var(--bg-surface-hover)] font-mono text-lg font-bold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
                       >
                         {epNum}
                       </Link>
 
                       {/* Col 2: Title (2-line natural wrap) + Date/Duration */}
                       <div className="min-w-0">
-                        <h2 className="line-clamp-2 font-display text-sm font-bold leading-snug text-white sm:text-base">
+                        <h2 className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--text-primary)] sm:text-base">
                           {video.title}
                         </h2>
-                        <p className="mt-1 text-xs text-zinc-400">
-                          {video.date} &bull; {video.duration}
+                        <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                          {video.date} {"//"} {video.duration}
                         </p>
                       </div>
 
                       {/* Col 3: Fixed Shrink-0 Action Group */}
-                      <div className="flex shrink-0 items-center justify-end gap-2.5">
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5">
                         {activeTab === "Notes" || activeTab === "DPP PDFs" ? (
                           video.pdfUrl ? (
                             <>
@@ -265,9 +277,9 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                                 href={video.pdfUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="neu-pill-active rounded-full px-5 py-2 text-xs font-semibold text-white"
+                                className="brutal-btn-primary px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider"
                               >
-                                View Notes
+                                VIEW NOTES
                               </a>
                               <a
                                 href={getDownloadUrl(video.pdfUrl)}
@@ -276,7 +288,7 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                                 download={video.pdfTitle ?? true}
                                 aria-label={`Download ${video.title} PDF`}
                                 title="Download PDF"
-                                className="neu-pill-muted inline-flex items-center justify-center rounded-full p-2 text-zinc-200 hover:text-white"
+                                className="brutal-btn-secondary inline-flex items-center justify-center p-2"
                               >
                                 <Download className="h-4 w-4" />
                               </a>
@@ -293,26 +305,28 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                                   completed ? "incomplete" : "complete"
                                 }`}
                                 onClick={() => toggleVideoComplete(video.id)}
-                                className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full border border-white/[0.04] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.75)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7868f5] ${
-                                  completed ? "bg-emerald-500" : "bg-[#12141c]"
+                                className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center border border-[var(--grid-line-strong)] transition-colors duration-150 focus:outline-none ${
+                                  completed
+                                    ? "bg-[var(--accent)]"
+                                    : "bg-[var(--track-bg)]"
                                 }`}
                               >
                                 <span
-                                  className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-150 ${
+                                  className={`pointer-events-none block h-3.5 w-3.5 transition-transform duration-150 ${
                                     completed
-                                      ? "translate-x-5"
-                                      : "translate-x-0.5"
+                                      ? "translate-x-5 bg-[var(--accent-fg)]"
+                                      : "translate-x-0.5 bg-[var(--text-primary)]"
                                   }`}
                                 />
                               </button>
                               <span
-                                className={`text-[11px] font-medium ${
+                                className={`font-mono text-[10px] font-bold uppercase tracking-wider ${
                                   completed
-                                    ? "text-emerald-400"
-                                    : "text-zinc-400"
+                                    ? "text-[var(--accent)]"
+                                    : "text-[var(--text-muted)]"
                                 }`}
                               >
-                                Done
+                                DONE
                               </span>
                             </div>
 
@@ -321,21 +335,21 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                                 href={video.pdfUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="neu-pill-muted rounded-full px-4 py-2 text-xs font-semibold text-zinc-200 hover:text-white"
+                                className="brutal-btn-secondary px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider"
                               >
-                                Notes
+                                NOTES
                               </a>
                             ) : (
-                              <span className="cursor-not-allowed rounded-full border border-white/[0.03] bg-[#12141c] px-4 py-2 text-xs font-medium text-zinc-600 shadow-[inset_2px_2px_5px_rgba(0,0,0,0.55)]">
-                                Notes
+                              <span className="cursor-not-allowed border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]/40">
+                                NOTES
                               </span>
                             )}
 
                             <Link
                               href={`/batch/${batch.slug}/watch/${video.id}`}
-                              className="neu-pill-active rounded-full px-5 py-2 text-xs font-semibold text-white"
+                              className="brutal-btn-primary px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider"
                             >
-                              {completed ? "Watch again" : "Watch"}
+                              {completed ? "WATCH AGAIN" : "WATCH"}
                             </Link>
                           </>
                         )}
@@ -344,7 +358,7 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                   );
                 })
               )}
-            </m.div>
+            </div>
           </section>
         </div>
       </main>

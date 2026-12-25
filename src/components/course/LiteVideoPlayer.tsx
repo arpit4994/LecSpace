@@ -283,15 +283,15 @@ export function LiteVideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="neu-raised overflow-hidden rounded-2xl"
+      className="border border-[var(--grid-line-strong)] bg-[var(--bg-surface-hover)]"
     >
       {/* 16:9 Video Frame */}
-      <div className="relative aspect-video w-full bg-[#12141c]">
+      <div className="relative aspect-video w-full bg-[#121214]">
         {!hasVideo ? (
           <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
-            <VideoOff className="h-9 w-9 text-zinc-500" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-white">
-              Video not available yet
+            <VideoOff className="h-9 w-9 text-[#9ca3af]" aria-hidden="true" />
+            <p className="mt-3 font-mono text-xs font-bold uppercase tracking-wider text-[#e4e4e7]">
+              VIDEO NOT AVAILABLE YET
             </p>
           </div>
         ) : !isActivated ? (
@@ -299,7 +299,7 @@ export function LiteVideoPlayer({
             type="button"
             onClick={() => setIsActivated(true)}
             aria-label={`Play Lecture ${lectureLabel}: ${video.title}`}
-            className="group relative h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7c6cf0]"
+            className="group relative h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {isYouTube ? (
               <VideoThumbnail
@@ -308,17 +308,15 @@ export function LiteVideoPlayer({
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 70vw"
-                className="object-cover opacity-55 transition-opacity duration-200 group-hover:opacity-75"
+                className="blueprint-thumb object-cover"
               />
             ) : (
-              <div className="absolute inset-0 bg-[#1d1f2a]" />
+              <div className="absolute inset-0 bg-[#1b1b1e]" />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#161720]/80 via-transparent to-transparent" />
-
-            {/* Centered Violet Play Circle */}
+            {/* Centered Accent Play Button */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#7c6cf0] to-[#6c5ce7] text-white shadow-[0_0_32px_rgba(124,108,240,0.45)] transition-transform duration-150 group-hover:scale-110">
+              <span className="brutal-chamfer flex h-16 w-16 items-center justify-center bg-[var(--accent)] text-[var(--accent-fg)] transition-colors duration-150 group-hover:bg-[var(--accent-hover)]">
                 <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
               </span>
             </div>
@@ -338,11 +336,11 @@ export function LiteVideoPlayer({
 
       {/* Control Bar BELOW the 16:9 Iframe (only shown when YouTube API is active) */}
       {isYouTube && isActivated && (
-        <div className="border-t border-white/[0.06] bg-[#181a24] px-4 py-3">
+        <div className="border-t border-[var(--grid-line)] bg-[var(--bg-surface-hover)] px-4 py-3">
           <div className="relative mb-2.5 flex items-center">
-            <div className="neu-inset relative h-1.5 w-full overflow-hidden rounded-full">
+            <div className="relative h-1.5 w-full bg-[var(--track-bg)]">
               <div
-                className="h-full origin-left rounded-full bg-[#7868f5] shadow-[0_0_10px_rgba(120,104,245,0.5)]"
+                className="h-full origin-left bg-[var(--accent)]"
                 style={{ transform: `scaleX(${progressRatio})` }}
               />
             </div>
@@ -359,14 +357,14 @@ export function LiteVideoPlayer({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--text-primary)]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePlayPause}
                 disabled={!isReady}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                className="rounded-full p-1.5 text-white transition-colors hover:bg-[#232532] disabled:opacity-40"
+                className="p-1.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-canvas)] disabled:opacity-40"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4 fill-current" />
@@ -380,7 +378,7 @@ export function LiteVideoPlayer({
                 onClick={handleMuteToggle}
                 disabled={!isReady}
                 aria-label={isMuted ? "Unmute" : "Mute"}
-                className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-[#232532] hover:text-white disabled:opacity-40"
+                className="p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)] disabled:opacity-40"
               >
                 {isMuted ? (
                   <VolumeX className="h-4 w-4" />
@@ -389,7 +387,7 @@ export function LiteVideoPlayer({
                 )}
               </button>
 
-              <span className="tabular-nums text-[11px] text-zinc-400">
+              <span className="tabular-nums text-[11px] text-[var(--text-muted)]">
                 {formatTime(currentTime)} / {formatTime(duration)}
               </span>
             </div>
@@ -398,7 +396,7 @@ export function LiteVideoPlayer({
               <div
                 role="group"
                 aria-label="Playback speed"
-                className="flex items-center rounded-full bg-[#161720] p-0.5"
+                className="flex items-center border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-0.5"
               >
                 {SPEED_OPTIONS.map((rate) => (
                   <button
@@ -406,10 +404,10 @@ export function LiteVideoPlayer({
                     type="button"
                     disabled={!isReady}
                     onClick={() => handleSpeedChange(rate)}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    className={`px-2 py-0.5 text-[11px] font-bold transition-colors ${
                       playbackRate === rate
-                        ? "bg-[#7c6cf0] text-white"
-                        : "text-zinc-400 hover:text-white"
+                        ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {rate}x
@@ -421,7 +419,7 @@ export function LiteVideoPlayer({
                 type="button"
                 onClick={toggleFullscreen}
                 title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                className="rounded-full bg-[#232532] p-1.5 text-zinc-300 transition-colors hover:text-white"
+                className="border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-3.5 w-3.5" />

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { batches, getBatchBySlug } from "@/data/batches";
 import { BatchClassroomClient } from "@/components/BatchClassroomClient";
+import { ComingSoonBatchView } from "@/components/ComingSoonBatchView";
 import { siteConfig } from "@/config/site";
 import type { Metadata } from "next";
 
@@ -32,6 +33,20 @@ export default async function BatchPage({ params }: BatchPageProps) {
 
   if (!batch) {
     notFound();
+  }
+
+  if (batch.status === "coming-soon" || batch.chapters.length === 0) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#101118] text-xs text-zinc-400">
+            Loading...
+          </div>
+        }
+      >
+        <ComingSoonBatchView batch={batch} />
+      </Suspense>
+    );
   }
 
   return (

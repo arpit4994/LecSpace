@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import { m } from "framer-motion";
 import { getAllBatchVideos, type Batch, type Video } from "@/data/batches";
 import { useBatchProgress } from "@/hooks/useBatchProgress";
 import { Navbar } from "./Navbar";
@@ -35,18 +34,12 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
   const completed = isHydrated && isCompleted(video.id);
 
   return (
-    <div className="flex min-h-screen flex-col text-[#F3F4F6]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Navbar variant="nav" />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:items-start lg:px-8 lg:py-8">
+      <main className="blueprint-grid-bg mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 border-x border-[var(--grid-line)] lg:grid-cols-[minmax(0,1fr)_330px]">
         {/* Left Main Stage */}
-        <m.div
-          key={video.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className="min-w-0 flex-1"
-        >
+        <div className="min-w-0 border-b border-[var(--grid-line)] p-5 sm:p-6 lg:border-r lg:border-b-0">
           <LiteVideoPlayer
             video={video}
             lectureLabel={lectureNum}
@@ -57,22 +50,32 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
             }}
           />
 
-          <h1 className="mt-5 font-display text-xl font-bold text-white sm:text-2xl">
+          <div className="mt-5 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <span
+              className="h-1.5 w-1.5 bg-[var(--accent)]"
+              aria-hidden="true"
+            />
+            <span>
+              LEC {lectureNum} {"//"} {video.duration}
+            </span>
+          </div>
+
+          <h1 className="mt-1.5 font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             {video.title}
           </h1>
 
-          {/* Pill Action Buttons */}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          {/* Action Buttons */}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => toggleVideoComplete(video.id)}
-              className={`rounded-full px-6 py-2.5 text-xs font-semibold ${
+              className={`px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider ${
                 completed
-                  ? "bg-emerald-500 text-[#0b1f17] shadow-[0_6px_18px_rgba(16,185,129,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
-                  : "neu-pill-active text-white"
+                  ? "border border-[var(--grid-line-strong)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
+                  : "brutal-btn-primary"
               }`}
             >
-              {completed ? "Completed" : "Mark as complete"}
+              {completed ? "COMPLETED" : "MARK AS COMPLETE"}
             </button>
 
             {video.pdfUrl ? (
@@ -80,38 +83,56 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
                 href={video.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="neu-pill-muted rounded-full px-6 py-2.5 text-xs font-semibold text-zinc-200 hover:text-white"
+                className="brutal-btn-secondary px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider"
               >
-                Class notes
+                CLASS NOTES
               </a>
             ) : (
-              <span className="cursor-not-allowed rounded-full border border-white/[0.03] bg-[#12141c] px-6 py-2.5 text-xs font-medium text-zinc-500 shadow-[inset_2px_2px_5px_rgba(0,0,0,0.55)]">
-                No class notes
+              <span className="cursor-not-allowed border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]/40">
+                NO CLASS NOTES
               </span>
             )}
           </div>
-        </m.div>
+        </div>
 
         {/* Right "Up next" Queue */}
-        <aside className="neu-raised w-full shrink-0 rounded-2xl p-5 lg:w-[320px] xl:w-[340px]">
-          <h2 className="font-display text-base font-bold text-white">
-            Up next
-          </h2>
+        <aside className="p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-1.5 w-1.5 bg-[var(--accent)]"
+              aria-hidden="true"
+            />
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              UP NEXT // QUEUE
+            </h2>
+          </div>
 
-          <ul className="mt-4 space-y-3">
-            {allVideos.map((item) => {
+          <ul className="mt-4 space-y-2.5">
+            {allVideos.map((item, idx) => {
               const isActive = item.id === video.id;
+              const num = String(idx + 1).padStart(2, "0");
               return (
                 <li key={item.id}>
                   <Link
                     href={`/batch/${batch.slug}/watch/${item.id}`}
-                    className={`block rounded-xl px-4 py-3.5 text-xs font-semibold leading-snug transition-all sm:text-sm ${
+                    className={`block border p-3.5 transition-colors ${
                       isActive
-                        ? "neu-inset text-[#8b7cf6]"
-                        : "neu-pill-muted text-zinc-200 hover:text-white"
+                        ? "border-[var(--accent)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
+                        : "border-[var(--grid-line)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {item.title}
+                    <span
+                      className={`block font-mono text-[10px] font-bold uppercase tracking-wider ${
+                        isActive
+                          ? "text-[var(--accent)]"
+                          : "text-[var(--text-muted)]"
+                      }`}
+                    >
+                      LEC {num} {"//"} {item.duration}
+                    </span>
+                    <span className="mt-1 block text-xs font-semibold leading-snug text-[var(--text-primary)] sm:text-sm">
+                      {item.title}
+                    </span>
                   </Link>
                 </li>
               );

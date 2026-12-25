@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { NameProvider } from "@/components/NameProvider";
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-space-grotesk",
   display: "swap",
+  weight: ["400", "500", "600", "700"],
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const spaceMono = Space_Mono({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta",
+  variable: "--font-space-mono",
   display: "swap",
-  weight: ["500", "600", "700"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -23,14 +24,23 @@ export const metadata: Metadata = {
     "LecSpace — Spoken English by Anaa Ma'am video lectures and class notes.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("lecspace_theme");if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.removeAttribute("data-theme");}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable} dark`}>
-      <body className="min-h-screen bg-[#101118] text-[#F3F4F6] font-sans antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${spaceMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] antialiased">
         <NameProvider>{children}</NameProvider>
       </body>
     </html>
