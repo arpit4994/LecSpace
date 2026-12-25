@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
+import { NameProvider } from "@/components/NameProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -17,9 +18,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.brandName} — Batches & Video Lectures`,
+  title: `${siteConfig.brandName} — Explore Batches`,
   description:
-    "LecSpace — Focused dark-mode batch learning and video lecture platform.",
+    "LecSpace — Spoken English by Anaa Ma'am video lectures and class notes.",
 };
 
 export default function RootLayout({
@@ -29,8 +30,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} dark`}>
-      <body className="min-h-screen bg-[#0B0E14] text-[#F3F4F6] font-sans antialiased">
-        {children}
+      <body className="min-h-screen bg-[#101118] text-[#F3F4F6] font-sans antialiased">
+        <NameProvider>{children}</NameProvider>
       </body>
     </html>
   );

@@ -1,40 +1,78 @@
+"use client";
+
+import { useState } from "react";
+import { X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export function DeveloperBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-[#F3F4F6] transition-transform duration-150 hover:-translate-y-0.5 sm:gap-2 sm:px-3 sm:text-xs">
+    <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#12141c] px-3.5 py-1.5 text-xs font-medium text-zinc-300 shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-1px_-1px_3px_rgba(255,255,255,0.04)]">
       <span
-        className="h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.85)]"
+        className="h-2 w-2 rounded-full bg-[#7868f5] shadow-[0_0_8px_#7868f5]"
         aria-hidden="true"
       />
-      <span>
-        Developed by{" "}
-        <strong className="bg-gradient-to-r from-[#818CF8] to-[#A78BFA] bg-clip-text font-semibold text-transparent">
-          Arpit
-        </strong>
-      </span>
+      <span>Crafted &amp; Developed by Arpit</span>
     </span>
+  );
+}
+
+export function FloatingDeveloperPill() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2">
+      {open && (
+        <div
+          role="dialog"
+          aria-label="About the Developer"
+          className="neu-raised w-64 rounded-2xl p-4 text-left backdrop-blur-md"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8b7cf6]">
+                About the Developer
+              </p>
+              <p className="mt-1 font-display text-sm font-bold text-white">
+                Arpit Agarwal
+              </p>
+              <p className="text-xs text-zinc-400">
+                Creator of {siteConfig.brandName}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close developer info"
+              className="rounded-full p-1 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="neu-pill-muted inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-zinc-200 backdrop-blur-md hover:text-white"
+      >
+        <span className="relative flex h-2 w-2" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7868f5] opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7868f5]" />
+        </span>
+        <span>Developed by Arpit</span>
+      </button>
+    </div>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#23293A] bg-[#131722] py-5">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#5A4BDA] font-display text-xs font-bold text-[#F3F4F6]">
-            {siteConfig.brandMarkLetter}
-          </span>
-          <span className="font-display text-sm font-bold text-[#F3F4F6]">
-            {siteConfig.brandName}
-          </span>
-        </div>
-
-        <p className="text-sm font-semibold text-[#D1D5DB]">
-          Developed by{" "}
-          <span className="bg-gradient-to-r from-[#818CF8] via-[#A78BFA] to-[#6366F1] bg-clip-text font-bold text-transparent">
-            Arpit
-          </span>
+    <footer className="border-t border-white/[0.05] bg-[#101118]/90 py-5">
+      <div className="mx-auto flex max-w-6xl items-center justify-center px-4 text-xs text-zinc-400 sm:px-6 lg:px-8">
+        <p className="font-medium text-zinc-300">
+          {siteConfig.brandName} &bull; Designed &amp; Developed by{" "}
+          <span className="font-semibold text-white">Arpit</span>
         </p>
       </div>
     </footer>

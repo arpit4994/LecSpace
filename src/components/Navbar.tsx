@@ -1,49 +1,87 @@
+"use client";
+
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { siteConfig } from "@/config/site";
-import { DeveloperBadge } from "./DeveloperCredit";
+import { UserMenu } from "./UserMenu";
 
 interface NavbarProps {
+  variant?: "search" | "nav";
   searchValue?: string;
   onSearchChange?: (value: string) => void;
 }
 
-export function Navbar({ searchValue, onSearchChange }: NavbarProps) {
-  const showSearch = typeof onSearchChange === "function";
+export function Navbar({
+  variant = "search",
+  searchValue,
+  onSearchChange,
+}: NavbarProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isNotes = searchParams.get("tab") === "Notes";
+
+  const navLinks = [
+    { label: "Home", href: "/", active: pathname === "/" },
+    {
+      label: "Batches",
+      href: "/batch/spoken-english",
+      active: pathname.startsWith("/batch") && !isNotes,
+    },
+    {
+      label: "Notes",
+      href: "/batch/spoken-english?tab=Notes",
+      active: pathname.startsWith("/batch") && isNotes,
+    },
+  ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#23293A] bg-[#131722]">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="group flex shrink-0 items-center gap-2 focus:outline-none sm:gap-2.5"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5A4BDA] font-display text-base font-bold text-[#F3F4F6] transition-transform duration-150 group-hover:scale-[1.04]">
-            {siteConfig.brandMarkLetter}
-          </span>
-          <span className="font-display text-base font-bold tracking-tight text-[#F3F4F6] sm:text-lg">
+    <header className="sticky top-0 z-40 border-b border-white/[0.04] bg-[#101118]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            className="font-display text-xl font-bold tracking-tight text-white"
+          >
             {siteConfig.brandName}
+          </Link>
+          <span className="rounded-full border border-white/[0.08] bg-[#12141c] px-2 py-0.5 text-[11px] font-medium text-zinc-400 shadow-[inset_1px_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:border-[#7868f5]/50 hover:text-white">
+            by Arpit
           </span>
-        </Link>
+        </div>
 
-        {showSearch && (
-          <div className="relative hidden w-full max-w-xs sm:block sm:max-w-sm">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]"
-              aria-hidden="true"
-            />
+        {variant === "search" ? (
+          <div className="hidden w-full max-w-md sm:block">
             <input
               type="search"
               value={searchValue ?? ""}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(e) => onSearchChange?.(e.target.value)}
               placeholder="Search batches..."
               aria-label="Search batches"
-              className="w-full rounded-lg border border-[#23293A] bg-[#0B0E14] py-2 pr-3.5 pl-10 text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] focus:border-[#5A4BDA] focus:outline-none"
+              className="neu-inset w-full rounded-full px-5 py-2.5 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#7868f5]/60"
             />
           </div>
+        ) : (
+          <nav
+            aria-label="Primary"
+            className="neu-raised flex items-center gap-1 rounded-full px-3 py-1.5 sm:gap-6 sm:px-6"
+          >
+            {navLinks.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors sm:text-sm ${
+                  item.active
+                    ? "text-[#8b7cf6]"
+                    : "text-zinc-300 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         )}
 
-        <DeveloperBadge />
+        <UserMenu />
       </div>
     </header>
   );

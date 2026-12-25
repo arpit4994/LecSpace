@@ -8,7 +8,6 @@ import {
   VolumeX,
   Maximize2,
   Minimize2,
-  RectangleHorizontal,
   VideoOff,
 } from "lucide-react";
 import type { Video, VideoProvider } from "@/data/batches";
@@ -61,8 +60,6 @@ declare global {
 interface LiteVideoPlayerProps {
   video: Video;
   lectureLabel: string;
-  isTheaterMode?: boolean;
-  onToggleTheaterMode?: () => void;
   onEnded?: () => void;
 }
 
@@ -90,7 +87,9 @@ function loadYouTubeIframeAPI(): Promise<YTNamespace> {
       }
     };
 
-    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+    if (
+      !document.querySelector('script[src="https://www.youtube.com/iframe_api"]')
+    ) {
       const script = document.createElement("script");
       script.src = "https://www.youtube.com/iframe_api";
       script.async = true;
@@ -123,8 +122,6 @@ function formatTime(seconds: number): string {
 export function LiteVideoPlayer({
   video,
   lectureLabel,
-  isTheaterMode = false,
-  onToggleTheaterMode,
   onEnded,
 }: LiteVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,7 +142,6 @@ export function LiteVideoPlayer({
   const isYouTube = video.videoProvider === "youtube";
   const hasVideo = Boolean(video.videoId && video.videoId.trim().length > 0);
 
-  // Reset to lite thumbnail facade when switching lectures
   useEffect(() => {
     setIsActivated(false);
     setIsReady(false);
@@ -160,7 +156,6 @@ export function LiteVideoPlayer({
     }
   }, [video.id]);
 
-  // Mount YouTube IFrame Player API only after user clicks play on the lite facade
   useEffect(() => {
     if (!isActivated || !isYouTube || !hasVideo) return;
 
@@ -218,7 +213,6 @@ export function LiteVideoPlayer({
     };
   }, [isActivated, isYouTube, hasVideo, video.videoId]);
 
-  // Poll getCurrentTime() only while playing
   useEffect(() => {
     if (!isPlaying || !isReady) return;
     const interval = window.setInterval(() => {
@@ -289,26 +283,23 @@ export function LiteVideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="overflow-hidden rounded-xl border border-[#23293A] bg-[#0B0E14]"
+      className="neu-raised overflow-hidden rounded-2xl"
     >
-      {/* 16:9 Video Frame (Never overlaid once iframe is active) */}
-      <div className="relative aspect-video w-full bg-black">
+      {/* 16:9 Video Frame */}
+      <div className="relative aspect-video w-full bg-[#12141c]">
         {!hasVideo ? (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#131722] px-4 text-center">
-            <VideoOff className="h-9 w-9 text-[#9CA3AF]" aria-hidden="true" />
-            <p className="mt-3 font-display text-sm font-semibold text-[#F3F4F6]">
+          <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
+            <VideoOff className="h-9 w-9 text-zinc-500" aria-hidden="true" />
+            <p className="mt-3 text-sm font-medium text-white">
               Video not available yet
-            </p>
-            <p className="mt-1 text-xs text-[#9CA3AF]">
-              This lecture&apos;s video ID hasn&apos;t been attached yet.
             </p>
           </div>
         ) : !isActivated ? (
           <button
             type="button"
             onClick={() => setIsActivated(true)}
-            aria-label={`Play ${lectureLabel}: ${video.title}`}
-            className="group relative h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5A4BDA]"
+            aria-label={`Play Lecture ${lectureLabel}: ${video.title}`}
+            className="group relative h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7c6cf0]"
           >
             {isYouTube ? (
               <VideoThumbnail
@@ -316,28 +307,20 @@ export function LiteVideoPlayer({
                 alt={video.title}
                 fill
                 priority
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                sizes="(max-width: 1024px) 100vw, 70vw"
+                className="object-cover opacity-55 transition-opacity duration-200 group-hover:opacity-75"
               />
             ) : (
-              <div className="absolute inset-0 bg-[#131722]" />
+              <div className="absolute inset-0 bg-[#1d1f2a]" />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14]/95 via-[#0B0E14]/35 to-[#0B0E14]/25 transition-opacity duration-150 group-hover:opacity-90" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#161720]/80 via-transparent to-transparent" />
 
+            {/* Centered Violet Play Circle */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#5A4BDA] text-[#F3F4F6] shadow-lg transition-transform duration-150 group-hover:scale-110">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#7c6cf0] to-[#6c5ce7] text-white shadow-[0_0_32px_rgba(124,108,240,0.45)] transition-transform duration-150 group-hover:scale-110">
                 <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
               </span>
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
-              <span className="inline-block rounded-md border border-[#23293A] bg-[#131722]/90 px-2.5 py-1 text-xs font-semibold text-[#F3F4F6]">
-                {lectureLabel} · {video.duration}
-              </span>
-              <p className="mt-2 font-display text-lg font-bold text-[#F3F4F6] sm:text-xl">
-                {video.title}
-              </p>
             </div>
           </button>
         ) : isYouTube ? (
@@ -353,14 +336,13 @@ export function LiteVideoPlayer({
         )}
       </div>
 
-      {/* Custom PW-Style Control Bar BELOW the 16:9 Iframe */}
-      {isYouTube && isActivated ? (
-        <div className="border-t border-[#23293A] bg-[#131722] px-3 py-2.5 sm:px-4">
-          {/* Seek Bar synced via getCurrentTime() + seekTo() */}
+      {/* Control Bar BELOW the 16:9 Iframe (only shown when YouTube API is active) */}
+      {isYouTube && isActivated && (
+        <div className="border-t border-white/[0.06] bg-[#181a24] px-4 py-3">
           <div className="relative mb-2.5 flex items-center">
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#23293A]">
+            <div className="neu-inset relative h-1.5 w-full overflow-hidden rounded-full">
               <div
-                className="h-full origin-left bg-[#5A4BDA]"
+                className="h-full origin-left rounded-full bg-[#7868f5] shadow-[0_0_10px_rgba(120,104,245,0.5)]"
                 style={{ transform: `scaleX(${progressRatio})` }}
               />
             </div>
@@ -377,15 +359,14 @@ export function LiteVideoPlayer({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F3F4F6]">
-            {/* Left: Play/Pause, Mute/Unmute, Time */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handlePlayPause}
                 disabled={!isReady}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                className="rounded-md p-1.5 text-[#F3F4F6] transition-colors hover:bg-[#23293A] disabled:opacity-40"
+                className="rounded-full p-1.5 text-white transition-colors hover:bg-[#232532] disabled:opacity-40"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4 fill-current" />
@@ -399,7 +380,7 @@ export function LiteVideoPlayer({
                 onClick={handleMuteToggle}
                 disabled={!isReady}
                 aria-label={isMuted ? "Unmute" : "Mute"}
-                className="rounded-md p-1.5 text-[#9CA3AF] transition-colors hover:bg-[#23293A] hover:text-[#F3F4F6] disabled:opacity-40"
+                className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-[#232532] hover:text-white disabled:opacity-40"
               >
                 {isMuted ? (
                   <VolumeX className="h-4 w-4" />
@@ -408,17 +389,16 @@ export function LiteVideoPlayer({
                 )}
               </button>
 
-              <span className="font-mono text-[11px] text-[#9CA3AF]">
+              <span className="tabular-nums text-[11px] text-zinc-400">
                 {formatTime(currentTime)} / {formatTime(duration)}
               </span>
             </div>
 
-            {/* Right: Speed Selector (1x / 1.25x / 1.5x / 2x), Theater, Fullscreen */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-2">
               <div
                 role="group"
                 aria-label="Playback speed"
-                className="flex items-center overflow-hidden rounded-md border border-[#23293A] bg-[#0B0E14]"
+                className="flex items-center rounded-full bg-[#161720] p-0.5"
               >
                 {SPEED_OPTIONS.map((rate) => (
                   <button
@@ -426,10 +406,10 @@ export function LiteVideoPlayer({
                     type="button"
                     disabled={!isReady}
                     onClick={() => handleSpeedChange(rate)}
-                    className={`px-2 py-1 text-[11px] font-semibold transition-colors ${
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
                       playbackRate === rate
-                        ? "bg-[#5A4BDA] text-[#F3F4F6]"
-                        : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                        ? "bg-[#7c6cf0] text-white"
+                        : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {rate}x
@@ -437,26 +417,11 @@ export function LiteVideoPlayer({
                 ))}
               </div>
 
-              {onToggleTheaterMode && (
-                <button
-                  type="button"
-                  onClick={onToggleTheaterMode}
-                  title={isTheaterMode ? "Exit focus mode" : "Theater mode"}
-                  className={`hidden rounded-md border border-[#23293A] bg-[#0B0E14] p-1.5 transition-colors lg:inline-flex ${
-                    isTheaterMode
-                      ? "border-[#5A4BDA] text-[#F3F4F6]"
-                      : "text-[#9CA3AF] hover:text-[#F3F4F6]"
-                  }`}
-                >
-                  <RectangleHorizontal className="h-3.5 w-3.5" />
-                </button>
-              )}
-
               <button
                 type="button"
                 onClick={toggleFullscreen}
                 title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                className="rounded-md border border-[#23293A] bg-[#0B0E14] p-1.5 text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]"
+                className="rounded-full bg-[#232532] p-1.5 text-zinc-300 transition-colors hover:text-white"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-3.5 w-3.5" />
@@ -465,46 +430,6 @@ export function LiteVideoPlayer({
                 )}
               </button>
             </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between border-t border-[#23293A] bg-[#131722] px-4 py-2 text-xs text-[#9CA3AF]">
-          <span className="font-medium text-[#D1D5DB]">
-            {lectureLabel} · {video.duration}
-          </span>
-
-          <div className="flex items-center gap-2">
-            {onToggleTheaterMode && (
-              <button
-                type="button"
-                onClick={onToggleTheaterMode}
-                title={isTheaterMode ? "Exit focus mode" : "Theater / Focus mode"}
-                className={`hidden items-center gap-1.5 rounded-md border border-[#23293A] bg-[#0B0E14] px-2.5 py-1 text-[11px] font-medium transition-colors lg:inline-flex ${
-                  isTheaterMode
-                    ? "border-[#5A4BDA] text-[#F3F4F6]"
-                    : "text-[#9CA3AF] hover:text-[#F3F4F6]"
-                }`}
-              >
-                <RectangleHorizontal className="h-3.5 w-3.5" />
-                <span>{isTheaterMode ? "Exit Focus" : "Theater"}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#23293A] bg-[#0B0E14] px-2.5 py-1 text-[11px] font-medium text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]"
-            >
-              {isFullscreen ? (
-                <Minimize2 className="h-3.5 w-3.5" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" />
-              )}
-              <span className="hidden sm:inline">
-                {isFullscreen ? "Exit" : "Fullscreen"}
-              </span>
-            </button>
           </div>
         </div>
       )}

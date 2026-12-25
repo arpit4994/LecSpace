@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { batches, getBatchBySlug } from "@/data/batches";
 import { BatchClassroomClient } from "@/components/BatchClassroomClient";
@@ -33,5 +34,15 @@ export default async function BatchPage({ params }: BatchPageProps) {
     notFound();
   }
 
-  return <BatchClassroomClient batch={batch} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#181922] text-xs text-zinc-400">
+          Loading...
+        </div>
+      }
+    >
+      <BatchClassroomClient batch={batch} />
+    </Suspense>
+  );
 }

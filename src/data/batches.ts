@@ -38,7 +38,7 @@ export const batches: Batch[] = [
     slug: "spoken-english",
     title: "Spoken English by Anaa Ma'am",
     thumbnail:
-      "https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/824798a7-16cb-4376-ad96-4262191fa779.png",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcL-TUCgjAIqU5f5lMOmvBMrpXCgZFjVR8TdOGt79KZrPv0i657F_19x91&s=10",
     badge: "FREE",
     status: "live",
     chapters: [
@@ -49,7 +49,7 @@ export const batches: Batch[] = [
         videos: [
           {
             id: "lec-01",
-            title: "Lecture 01",
+            title: "Spoken English By Anaa Ma'am 01",
             duration: "01:05:21",
             date: "30 Apr 2026",
             videoProvider: "youtube",
@@ -77,6 +77,16 @@ export const batches: Batch[] = [
             pdfUrl: "https://drive.google.com/file/d/1D6nI6ifod6aOR3L8LbOY2MjdHVITXHsF/view?usp=drive_link",
             pdfTitle: "03 Spoken English By Anaa Ma'am: Greetings and Farewells",
           },
+          {
+            id: "lec-04",
+            title: "Spoken English By Anaa Ma'am 04: Introducing Yourself",
+            duration: "1:10:44",
+            date: "18 Apr 2026",
+            videoProvider: "youtube",
+            videoId: "4SdPO2WZhzQ",
+            // pdfUrl:"https://drive.google.com/file/d/1D6nI6ifod6aOR3L8LbOY2MjdHVITXHsF/view?usp=drive_link",
+            pdfTitle: "04 Spoken English By Anaa Ma'am: Introducing Yourself",
+          },
         ],
       },
     ],
@@ -100,4 +110,4 @@ export function getVideoThumbnail(video: Video, fallback: string): string {
     return `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
   }
   return fallback;
-}
+} 

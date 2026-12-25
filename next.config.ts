@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "static.pw.live",
+        hostname: "encrypted-tbn0.gstatic.com",
         pathname: "/**",
       },
     ],

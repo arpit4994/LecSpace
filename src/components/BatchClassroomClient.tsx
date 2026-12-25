@@ -1,56 +1,39 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { AnimatePresence, m } from "framer-motion";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Circle,
-  Download,
-  Eye,
-  FileText,
-  Play,
-} from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { m } from "framer-motion";
+import { Download } from "lucide-react";
 import { getBatchVideoCount, type Batch } from "@/data/batches";
 import { useBatchProgress } from "@/hooks/useBatchProgress";
-import { VideoThumbnail } from "./VideoThumbnail";
-import { DeveloperBadge, SiteFooter } from "./DeveloperCredit";
+import { Navbar } from "./Navbar";
+import { BatchArtworkTile } from "./BatchArtworkTile";
+import { SiteFooter } from "./DeveloperCredit";
 
-type ClassroomTab =
+type SyllabusTab =
   | "All"
   | "Lectures"
   | "DPPs"
   | "Notes"
   | "DPP PDFs"
-  | "DPP Videos";
+  | "DPP videos";
 
-const TABS: ClassroomTab[] = [
+const TABS: SyllabusTab[] = [
   "All",
   "Lectures",
   "DPPs",
   "Notes",
   "DPP PDFs",
-  "DPP Videos",
+  "DPP videos",
 ];
 
-const listContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.04,
-    },
-  },
-};
-
-const listItemVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
+const TILE_GRADIENTS = [
+  "from-[#3b3596] to-[#23205e]",
+  "from-[#16657a] to-[#0f3f4c]",
+  "from-[#7a265f] to-[#471638]",
+  "from-[#5b4b24] to-[#342b14]",
+] as const;
 
 interface BatchClassroomClientProps {
   batch: Batch;
@@ -65,386 +48,303 @@ function getDownloadUrl(url: string): string {
 }
 
 export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
-  const [activeChapterId, setActiveChapterId] = useState<string>(
-    batch.chapters[0]?.id ?? ""
+  const searchParams = useSearchParams();
+  const initialTabParam = searchParams.get("tab");
+
+  const [search, setSearch] = useState("");
+  const [activeChapterId, setActiveChapterId] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState<SyllabusTab>(
+    initialTabParam === "Notes" ? "Notes" : "All"
   );
-  const [activeTab, setActiveTab] = useState<ClassroomTab>("All");
+
+  useEffect(() => {
+    if (initialTabParam === "Notes") {
+      setActiveTab("Notes");
+    } else if (initialTabParam === "Lectures") {
+      setActiveTab("Lectures");
+    }
+  }, [initialTabParam]);
 
   const { completedIds, isHydrated, toggleVideoComplete, isCompleted } =
     useBatchProgress(batch.slug);
 
   const totalCount = useMemo(() => getBatchVideoCount(batch), [batch]);
   const completedCount = isHydrated ? completedIds.length : 0;
+  const percent =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-  const activeChapter = useMemo(
-    () =>
-      batch.chapters.find((ch) => ch.id === activeChapterId) ??
-      batch.chapters[0],
-    [batch.chapters, activeChapterId]
-  );
+  const visibleVideos = useMemo(() => {
+    const base =
+      activeChapterId === "all"
+        ? batch.chapters.flatMap((ch) => ch.videos)
+        : batch.chapters.find((ch) => ch.id === activeChapterId)?.videos ?? [];
 
-  const filteredVideos = useMemo(() => {
-    const videos = activeChapter?.videos ?? [];
+    const q = search.trim().toLowerCase();
+    const bySearch = q
+      ? base.filter((v) => v.title.toLowerCase().includes(q))
+      : base;
+
     switch (activeTab) {
       case "All":
       case "Lectures":
-        return videos;
+        return bySearch;
       case "Notes":
-        return videos.filter((v) => Boolean(v.pdfUrl));
+        return bySearch.filter((v) => Boolean(v.pdfUrl));
       case "DPPs":
       case "DPP PDFs":
-      case "DPP Videos":
+      case "DPP videos":
         return [];
       default:
-        return videos;
+        return bySearch;
     }
-  }, [activeChapter, activeTab]);
+  }, [batch.chapters, activeChapterId, activeTab, search]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0E14]">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#23293A] bg-[#131722]">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#F3F4F6] transition-colors duration-150 hover:text-[#5A4BDA]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>All Classes</span>
-          </Link>
+    <div className="flex min-h-screen flex-col text-[#F3F4F6]">
+      <Navbar variant="search" searchValue={search} onSearchChange={setSearch} />
 
-          <div className="flex items-center gap-3">
-            <DeveloperBadge />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {/* Top Batch Summary Card with Left Artwork Thumbnail */}
+        <section className="neu-raised flex flex-col justify-between gap-5 rounded-2xl p-5 sm:p-6 md:flex-row md:items-center">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <BatchArtworkTile
+              badge={batch.badge}
+              thumbnail={batch.thumbnail}
+              title={batch.title}
+              size="banner"
+            />
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#23293A] bg-[#0B0E14] px-3 py-1 text-xs font-semibold text-[#F3F4F6]">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
-              <span>
-                {completedCount} / {totalCount} Done
-              </span>
-            </span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Split View Container */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#23293A] bg-[#131722] lg:min-h-[calc(100vh-7.5rem)] lg:flex-row">
-          {/* Left Sidebar: ALL CHAPTERS with sliding layoutId highlight */}
-          <aside className="w-full shrink-0 border-b border-[#23293A] bg-[#131722] lg:w-[300px] lg:border-r lg:border-b-0 xl:w-[320px]">
-            <div className="border-b border-[#23293A] px-5 py-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#F3F4F6]">
-                ALL CHAPTERS
+            <div>
+              <h1 className="font-display text-xl font-bold text-white sm:text-2xl">
+                {batch.title}
+              </h1>
+              <p className="mt-1.5 text-xs text-zinc-400 sm:text-sm">
+                Free batch &bull; {totalCount}{" "}
+                {totalCount === 1 ? "video" : "videos"} &bull;{" "}
+                {batch.chapters.length}{" "}
+                {batch.chapters.length === 1 ? "chapter" : "chapters"}
               </p>
-              <p className="mt-0.5 text-xs text-[#9CA3AF]">{batch.title}</p>
             </div>
+          </div>
 
-            <nav
-              aria-label="Chapters"
-              className="dark-scroll max-h-64 overflow-y-auto p-2.5 lg:max-h-[calc(100vh-13rem)]"
+          <div className="w-full shrink-0 md:w-56">
+            <div className="neu-inset h-2 w-full overflow-hidden rounded-full">
+              <div
+                className="h-full origin-left rounded-full bg-gradient-to-r from-[#7868f5] to-[#5b4be0] shadow-[0_0_12px_rgba(120,104,245,0.55)] transition-transform duration-200 ease-out"
+                style={{ transform: `scaleX(${percent / 100})` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-zinc-400 md:text-right">
+              {completedCount} of {totalCount} done ({percent}%)
+            </p>
+          </div>
+        </section>
+
+        {/* Split Syllabus Workspace */}
+        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* Left Chapters Panel */}
+          <aside className="neu-raised w-full shrink-0 rounded-2xl p-5 lg:w-[270px]">
+            <button
+              type="button"
+              onClick={() => setActiveChapterId("all")}
+              className={`text-left text-xs font-semibold transition-colors ${
+                activeChapterId === "all"
+                  ? "text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
             >
-              <ul className="space-y-1.5">
-                {batch.chapters.map((chapter) => {
-                  const isActive = chapter.id === activeChapter?.id;
-                  return (
-                    <li key={chapter.id}>
-                      <button
-                        type="button"
-                        onClick={() => setActiveChapterId(chapter.id)}
-                        className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 ${
-                          isActive
-                            ? "text-[#F3F4F6]"
-                            : "text-[#9CA3AF] hover:bg-[#0B0E14]/50 hover:text-[#F3F4F6]"
-                        }`}
-                      >
-                        {isActive && (
-                          <m.span
-                            layoutId="classroomChapterHighlight"
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 32,
-                            }}
-                            className="absolute inset-0 rounded-lg border-l-2 border-l-[#5A4BDA] bg-[#5A4BDA]/15"
-                          />
-                        )}
-                        <span
-                          className={`relative z-10 shrink-0 rounded px-2 py-0.5 text-[11px] font-bold ${
-                            isActive
-                              ? "bg-[#5A4BDA] text-[#F3F4F6]"
-                              : "border border-[#23293A] bg-[#0B0E14] text-[#9CA3AF]"
-                          }`}
-                        >
-                          {chapter.code}
-                        </span>
-                        <span className="relative z-10 line-clamp-1 text-sm font-medium">
-                          {chapter.title}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+              All chapters
+            </button>
+
+            <div className="mt-4 space-y-2.5">
+              {batch.chapters.map((chapter) => {
+                const isSelected = activeChapterId === chapter.id;
+                const showRecessed =
+                  isSelected ||
+                  (activeChapterId === "all" &&
+                    batch.chapters[0]?.id === chapter.id);
+
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    onClick={() =>
+                      setActiveChapterId((prev) =>
+                        prev === chapter.id ? "all" : chapter.id
+                      )
+                    }
+                    className={`w-full rounded-xl p-3.5 text-left transition-all ${
+                      showRecessed
+                        ? "neu-inset"
+                        : "neu-pill-muted"
+                    }`}
+                  >
+                    <p className="text-xs font-bold text-[#7c6cf0]">
+                      {chapter.code.replace(" - ", " ")}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-white">
+                      {chapter.title}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
           </aside>
 
-          {/* Right Content Panel */}
-          <section className="flex min-w-0 flex-1 flex-col bg-[#131722] p-4 sm:p-6">
-            {/* Underlined Tabs with sliding layoutId */}
-            <div
-              role="tablist"
-              aria-label="Classroom content"
-              className="dark-scroll flex items-center gap-6 overflow-x-auto border-b border-[#23293A]"
-            >
+          {/* Right Filter Pills + Fixed-Grid Lecture Rows */}
+          <section className="min-w-0 flex-1">
+            <div className="dark-scroll flex items-center gap-2.5 overflow-x-auto pb-2">
               {TABS.map((tab) => {
                 const isActive = activeTab === tab;
                 return (
                   <button
                     key={tab}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
                     onClick={() => setActiveTab(tab)}
-                    className={`relative shrink-0 pb-3 text-sm font-medium transition-colors duration-150 ${
+                    className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
                       isActive
-                        ? "text-[#F3F4F6]"
-                        : "text-[#9CA3AF] hover:text-[#F3F4F6]"
+                        ? "neu-pill-active text-white"
+                        : "neu-pill-muted text-zinc-300 hover:text-white"
                     }`}
                   >
                     {tab}
-                    {isActive && (
-                      <m.span
-                        layoutId="classroomTabUnderline"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#5A4BDA]"
-                      />
-                    )}
                   </button>
                 );
               })}
             </div>
 
-            {/* Tab Content with AnimatePresence cross-fade */}
-            <div className="dark-scroll mt-5 flex-1 overflow-y-auto pr-1">
-              <AnimatePresence mode="wait">
-                <m.div
-                  key={`${activeChapter?.id ?? "none"}-${activeTab}`}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {filteredVideos.length === 0 ? (
-                    <div className="rounded-xl border border-[#23293A] bg-[#0B0E14]/50 p-10 text-center">
-                      <p className="font-display text-base font-semibold text-[#F3F4F6]">
-                        No {activeTab} in this chapter yet
-                      </p>
-                      <p className="mt-1 text-xs text-[#9CA3AF]">
-                        Switch back to All or Lectures to view available videos.
-                      </p>
-                    </div>
-                  ) : activeTab === "Notes" ? (
-                    <m.div
-                      variants={listContainerVariants}
-                      initial="hidden"
-                      animate="visible"
-                      className="space-y-4"
+            <m.div
+              key={`${activeTab}-${activeChapterId}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="mt-5 space-y-4"
+            >
+              {visibleVideos.length === 0 ? (
+                <div className="neu-raised rounded-2xl p-10 text-center">
+                  <p className="text-sm font-medium text-zinc-400">
+                    No {activeTab.toLowerCase()} in this view yet.
+                  </p>
+                </div>
+              ) : (
+                visibleVideos.map((video, idx) => {
+                  const epNum = String(idx + 1).padStart(2, "0");
+                  const completed = isHydrated && isCompleted(video.id);
+                  const gradClass =
+                    TILE_GRADIENTS[idx % TILE_GRADIENTS.length];
+
+                  return (
+                    <article
+                      key={video.id}
+                      className="neu-raised neu-raised-hover grid grid-cols-1 items-center gap-4 rounded-2xl p-4 sm:grid-cols-[88px_minmax(0,1fr)_auto]"
                     >
-                      {filteredVideos.map((video) => {
-                        const pdfUrl = video.pdfUrl!;
-                        const downloadHref = getDownloadUrl(pdfUrl);
+                      {/* Col 1: Fixed 88px Gradient Index Tile */}
+                      <Link
+                        href={`/batch/${batch.slug}/watch/${video.id}`}
+                        className={`flex h-14 w-[88px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${gradClass} font-display text-lg font-bold text-white shadow-[0_6px_16px_rgba(0,0,0,0.35)]`}
+                      >
+                        {epNum}
+                      </Link>
 
-                        return (
-                          <m.article
-                            key={video.id}
-                            variants={listItemVariants}
-                            whileHover={{ y: -2 }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 32,
-                            }}
-                            className="flex items-start gap-4 rounded-xl border border-[#23293A] bg-[#0B0E14]/70 p-4 transition-colors duration-150 hover:border-[#5A4BDA]/50"
-                          >
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-[#5A4BDA]/25 bg-[#5A4BDA]/12 text-[#5A4BDA]">
-                              <FileText className="h-7 w-7" aria-hidden="true" />
-                            </div>
+                      {/* Col 2: Title (2-line natural wrap) + Date/Duration */}
+                      <div className="min-w-0">
+                        <h2 className="line-clamp-2 font-display text-sm font-bold leading-snug text-white sm:text-base">
+                          {video.title}
+                        </h2>
+                        <p className="mt-1 text-xs text-zinc-400">
+                          {video.date} &bull; {video.duration}
+                        </p>
+                      </div>
 
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-medium uppercase tracking-wide text-[#9CA3AF]">
-                                NOTES • {video.date}
-                              </p>
-
-                              <h2 className="mt-1 font-display text-sm font-bold text-[#F3F4F6] sm:text-base">
-                                {video.title} : Class Notes
-                              </h2>
-
-                              <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                                <m.a
-                                  whileTap={{ scale: 0.97 }}
-                                  href={pdfUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-2 rounded-lg border border-[#23293A] bg-[#131722] px-4 py-2 text-xs font-semibold text-[#F3F4F6] transition-colors duration-150 hover:border-[#5A4BDA] hover:bg-[#5A4BDA]/15"
-                                >
-                                  <Eye className="h-3.5 w-3.5 text-[#5A4BDA]" />
-                                  <span>View Note</span>
-                                </m.a>
-
-                                <m.a
-                                  whileTap={{ scale: 0.97 }}
-                                  href={downloadHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  download={video.pdfTitle ?? true}
-                                  aria-label={`Download ${video.title} Class Notes`}
-                                  title="Download PDF"
-                                  className="inline-flex items-center justify-center rounded-lg border border-[#23293A] bg-[#131722] p-2 text-[#9CA3AF] transition-colors duration-150 hover:border-[#5A4BDA] hover:bg-[#5A4BDA]/15 hover:text-[#F3F4F6]"
-                                >
-                                  <Download className="h-4 w-4" />
-                                </m.a>
-                              </div>
-                            </div>
-                          </m.article>
-                        );
-                      })}
-                    </m.div>
-                  ) : (
-                    <m.div
-                      variants={listContainerVariants}
-                      initial="hidden"
-                      animate="visible"
-                      className="space-y-4"
-                    >
-                      {filteredVideos.map((video) => {
-                        const completed = isHydrated && isCompleted(video.id);
-
-                        return (
-                          <m.article
-                            key={video.id}
-                            variants={listItemVariants}
-                            whileHover={{ y: -2 }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 32,
-                            }}
-                            className="overflow-hidden rounded-xl border border-[#23293A] bg-[#0B0E14]/70 transition-colors duration-150 hover:border-[#5A4BDA]/50"
-                          >
-                            <div
-                              className={`h-1 w-full transition-colors duration-150 ${
-                                completed ? "bg-[#10B981]" : "bg-[#5A4BDA]/70"
-                              }`}
-                            />
-
-                            <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-                              <Link
-                                href={`/batch/${batch.slug}/watch/${video.id}`}
-                                className="relative shrink-0 overflow-hidden rounded-lg bg-[#131722] sm:w-36"
+                      {/* Col 3: Fixed Shrink-0 Action Group */}
+                      <div className="flex shrink-0 items-center justify-end gap-2.5">
+                        {activeTab === "Notes" || activeTab === "DPP PDFs" ? (
+                          video.pdfUrl ? (
+                            <>
+                              <a
+                                href={video.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="neu-pill-active rounded-full px-5 py-2 text-xs font-semibold text-white"
                               >
-                                <VideoThumbnail
-                                  youtubeId={
-                                    video.videoProvider === "youtube"
-                                      ? video.videoId
-                                      : undefined
-                                  }
-                                  src={batch.thumbnail}
-                                  alt={video.title}
-                                  width={160}
-                                  height={90}
-                                  loading="lazy"
-                                  className="aspect-video w-full object-cover sm:w-36"
+                                View Notes
+                              </a>
+                              <a
+                                href={getDownloadUrl(video.pdfUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download={video.pdfTitle ?? true}
+                                aria-label={`Download ${video.title} PDF`}
+                                title="Download PDF"
+                                className="neu-pill-muted inline-flex items-center justify-center rounded-full p-2 text-zinc-200 hover:text-white"
+                              >
+                                <Download className="h-4 w-4" />
+                              </a>
+                            </>
+                          ) : null
+                        ) : (
+                          <>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={completed}
+                                aria-label={`Mark ${video.title} as ${
+                                  completed ? "incomplete" : "complete"
+                                }`}
+                                onClick={() => toggleVideoComplete(video.id)}
+                                className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full border border-white/[0.04] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.75)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7868f5] ${
+                                  completed ? "bg-emerald-500" : "bg-[#12141c]"
+                                }`}
+                              >
+                                <span
+                                  className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-150 ${
+                                    completed
+                                      ? "translate-x-5"
+                                      : "translate-x-0.5"
+                                  }`}
                                 />
-                                <span className="absolute right-2 bottom-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#5A4BDA] text-[#F3F4F6] shadow">
-                                  <Play className="ml-0.5 h-3 w-3 fill-current" />
-                                </span>
-                              </Link>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-xs font-medium text-[#9CA3AF]">
-                                    Lecture • {video.date}
-                                  </p>
-
-                                  <m.button
-                                    type="button"
-                                    whileTap={{ scale: 0.88 }}
-                                    onClick={() => toggleVideoComplete(video.id)}
-                                    aria-label={
-                                      completed
-                                        ? `Mark ${video.title} as unwatched`
-                                        : `Mark ${video.title} as watched`
-                                    }
-                                    className="rounded-full p-0.5"
-                                  >
-                                    {completed ? (
-                                      <m.span
-                                        key="done"
-                                        initial={{ scale: 0.6, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                        transition={{
-                                          type: "spring",
-                                          stiffness: 480,
-                                          damping: 22,
-                                        }}
-                                        className="block"
-                                      >
-                                        <CheckCircle2 className="h-5 w-5 text-[#10B981]" />
-                                      </m.span>
-                                    ) : (
-                                      <Circle className="h-5 w-5 text-[#4B5563] hover:text-[#9CA3AF]" />
-                                    )}
-                                  </m.button>
-                                </div>
-
-                                <h2 className="mt-1 font-display text-sm font-bold text-[#F3F4F6] sm:text-base">
-                                  {video.title}
-                                </h2>
-
-                                <p className="mt-1 text-xs text-[#9CA3AF]">
-                                  {video.duration}
-                                </p>
-
-                                <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-                                  <m.div whileTap={{ scale: 0.97 }}>
-                                    <Link
-                                      href={`/batch/${batch.slug}/watch/${video.id}`}
-                                      className="inline-flex items-center gap-2 rounded-lg border border-[#23293A] bg-[#131722] px-4 py-2 text-xs font-semibold text-[#F3F4F6] transition-colors duration-150 hover:border-[#5A4BDA] hover:bg-[#5A4BDA]/15"
-                                    >
-                                      <Play className="h-3.5 w-3.5 fill-current" />
-                                      <span>
-                                        {completed ? "Watch Again" : "Watch"}
-                                      </span>
-                                    </Link>
-                                  </m.div>
-
-                                  {video.pdfUrl && (
-                                    <m.a
-                                      whileTap={{ scale: 0.97 }}
-                                      href={video.pdfUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      title={video.pdfTitle ?? "Open Lecture PDF"}
-                                      className="inline-flex items-center gap-2 rounded-lg border border-[#23293A] bg-[#131722] px-4 py-2 text-xs font-semibold text-[#F3F4F6] transition-colors duration-150 hover:border-[#5A4BDA] hover:bg-[#5A4BDA]/15"
-                                    >
-                                      <FileText className="h-3.5 w-3.5 text-[#5A4BDA]" />
-                                      <span>Notes &amp; more</span>
-                                    </m.a>
-                                  )}
-                                </div>
-                              </div>
+                              </button>
+                              <span
+                                className={`text-[11px] font-medium ${
+                                  completed
+                                    ? "text-emerald-400"
+                                    : "text-zinc-400"
+                                }`}
+                              >
+                                Done
+                              </span>
                             </div>
-                          </m.article>
-                        );
-                      })}
-                    </m.div>
-                  )}
-                </m.div>
-              </AnimatePresence>
-            </div>
+
+                            {video.pdfUrl ? (
+                              <a
+                                href={video.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="neu-pill-muted rounded-full px-4 py-2 text-xs font-semibold text-zinc-200 hover:text-white"
+                              >
+                                Notes
+                              </a>
+                            ) : (
+                              <span className="cursor-not-allowed rounded-full border border-white/[0.03] bg-[#12141c] px-4 py-2 text-xs font-medium text-zinc-600 shadow-[inset_2px_2px_5px_rgba(0,0,0,0.55)]">
+                                Notes
+                              </span>
+                            )}
+
+                            <Link
+                              href={`/batch/${batch.slug}/watch/${video.id}`}
+                              className="neu-pill-active rounded-full px-5 py-2 text-xs font-semibold text-white"
+                            >
+                              {completed ? "Watch again" : "Watch"}
+                            </Link>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </m.div>
           </section>
         </div>
       </main>

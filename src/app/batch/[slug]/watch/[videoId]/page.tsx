@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import {
   batches,
@@ -53,5 +54,15 @@ export default async function WatchPage({ params }: WatchPageProps) {
     notFound();
   }
 
-  return <BatchWatchClient batch={batch} video={video} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#181922] text-xs text-zinc-400">
+          Loading...
+        </div>
+      }
+    >
+      <BatchWatchClient batch={batch} video={video} />
+    </Suspense>
+  );
 }
