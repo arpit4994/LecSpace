@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
+import { FileX } from "lucide-react";
 import { getAllBatchVideos, type Batch, type Video } from "@/data/batches";
 import { useBatchProgress } from "@/hooks/useBatchProgress";
+import { useBatchNotes } from "@/hooks/useBatchNotes";
+import { getEffectiveNotesUrl } from "@/lib/notes";
 import { Navbar } from "./Navbar";
 import { LiteVideoPlayer } from "./course/LiteVideoPlayer";
 import { SiteFooter } from "./DeveloperCredit";
@@ -17,6 +20,7 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
   const allVideos = useMemo(() => getAllBatchVideos(batch), [batch]);
   const { isHydrated, toggleVideoComplete, setLastWatched, isCompleted } =
     useBatchProgress(batch.slug);
+  const { getStatus } = useBatchNotes(batch.slug);
 
   useEffect(() => {
     if (isHydrated) {
@@ -32,6 +36,8 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
   const lectureNum =
     currentIndex >= 0 ? String(currentIndex + 1).padStart(2, "0") : "01";
   const completed = isHydrated && isCompleted(video.id);
+  const notesStatus = getStatus(video);
+  const notesUrl = getEffectiveNotesUrl(video);
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -78,9 +84,9 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
               {completed ? "COMPLETED" : "MARK AS COMPLETE"}
             </button>
 
-            {video.pdfUrl ? (
+            {notesStatus.hasPdf && notesUrl ? (
               <a
-                href={video.pdfUrl}
+                href={notesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="brutal-btn-secondary px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider"
@@ -88,9 +94,15 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
                 CLASS NOTES
               </a>
             ) : (
-              <span className="cursor-not-allowed border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]/40">
-                NO CLASS NOTES
-              </span>
+              <div className="flex flex-wrap items-center gap-2 border border-[var(--grid-line)] bg-[var(--bg-badge)] px-4 py-2">
+                <FileX
+                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  NO PDF FOR THIS LECTURE
+                </span>
+              </div>
             )}
           </div>
         </div>
@@ -111,6 +123,7 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
             {allVideos.map((item, idx) => {
               const isActive = item.id === video.id;
               const num = String(idx + 1).padStart(2, "0");
+              const itemNotes = getStatus(item);
               return (
                 <li key={item.id}>
                   <Link
@@ -121,15 +134,22 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
                         : "border-[var(--grid-line)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    <span
-                      className={`block font-mono text-[10px] font-bold uppercase tracking-wider ${
-                        isActive
-                          ? "text-[var(--accent)]"
-                          : "text-[var(--text-muted)]"
-                      }`}
-                    >
-                      LEC {num} {"//"} {item.duration}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-[10px] font-bold uppercase tracking-wider ${
+                          isActive
+                            ? "text-[var(--accent)]"
+                            : "text-[var(--text-muted)]"
+                        }`}
+                      >
+                        LEC {num} {"//"} {item.duration}
+                      </span>
+                      {!itemNotes.hasPdf && (
+                        <span className="border border-[var(--grid-line)] bg-[var(--bg-badge)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          NO PDF
+                        </span>
+                      )}
+                    </div>
                     <span className="mt-1 block text-xs font-semibold leading-snug text-[var(--text-primary)] sm:text-sm">
                       {item.title}
                     </span>

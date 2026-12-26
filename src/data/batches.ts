@@ -14,6 +14,8 @@ export interface Video {
   videoId: string;
   /** Optional local (/pdfs/...) or external (e.g. Google Drive) PDF attachment */
   pdfUrl?: string;
+  notesUrl?: string | null;
+  hasPdf?: boolean;
   pdfTitle?: string;
 }
 
@@ -74,8 +76,7 @@ export const batches: Batch[] = [
             date: "30 Apr 2026",
             videoProvider: "youtube",
             videoId: "mpUiljPiqEQ",
-            pdfUrl: "/pdfs/lec-01-rhythm-guide.pdf",
-            pdfTitle: "Lec 01 — Rhythm & Stress Guide.pdf",
+            hasPdf: false,
           },
           {
             id: "lec-02",
@@ -84,8 +85,11 @@ export const batches: Batch[] = [
             date: "23 Apr 2026",
             videoProvider: "youtube",
             videoId: "1CjLNBjv-y4",
-            pdfUrl: "https://drive.google.com/file/d/10Vxp8lYVtTzqezoh3o4g3oNzPKKD8qb8/view?usp=drive_link",
-            pdfTitle: "02 Spoken English By Anaa Ma'am : English Alphabet and Basic Sounds",
+            pdfUrl:
+              "https://drive.google.com/file/d/10Vxp8lYVtTzqezoh3o4g3oNzPKKD8qb8/view?usp=drive_link",
+            pdfTitle:
+              "02 Spoken English By Anaa Ma'am : English Alphabet and Basic Sounds",
+            hasPdf: true,
           },
           {
             id: "lec-03",
@@ -96,6 +100,7 @@ export const batches: Batch[] = [
             videoId: "eCE7mI5XRAk",
             pdfUrl: "https://drive.google.com/file/d/1D6nI6ifod6aOR3L8LbOY2MjdHVITXHsF/view?usp=drive_link",
             pdfTitle: "03 Spoken English By Anaa Ma'am: Greetings and Farewells",
+            hasPdf: true,
           },
           {
             id: "lec-04",
@@ -104,8 +109,7 @@ export const batches: Batch[] = [
             date: "18 Apr 2026",
             videoProvider: "youtube",
             videoId: "4SdPO2WZhzQ",
-            // pdfUrl:"https://drive.google.com/file/d/1D6nI6ifod6aOR3L8LbOY2MjdHVITXHsF/view?usp=drive_link",
-            pdfTitle: "04 Spoken English By Anaa Ma'am: Introducing Yourself",
+            hasPdf: false,
           },
         ],
       },
@@ -139,4 +143,9 @@ export function getVideoThumbnail(video: Video, fallback: string): string {
     return `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
   }
   return fallback;
-} 
+}
+
+export function getDefaultPdfUrl(video: Video): string | undefined {
+  if (video.hasPdf === false) return undefined;
+  return video.pdfUrl || video.notesUrl || undefined;
+}
