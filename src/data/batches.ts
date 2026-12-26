@@ -115,15 +115,6 @@ export const batches: Batch[] = [
       },
     ],
   },
-  {
-    slug: "upcoming-batch",
-    title: "Video Editing by Khushal Sir",
-    thumbnail:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSp6ue3cSzgLHP8jVDxwouY2wTJnxC20iRcrmC-GTnSim6F0nTk649ynzw&s=10",
-    badge: "COMING SOON",
-    status: "coming-soon",
-    chapters: [],
-  },
 ];
 
 export function getBatchBySlug(slug: string): Batch | undefined {
