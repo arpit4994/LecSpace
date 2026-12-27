@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { NameProvider } from "@/components/NameProvider";
@@ -42,6 +44,8 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] antialiased">
         <NameProvider>{children}</NameProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
