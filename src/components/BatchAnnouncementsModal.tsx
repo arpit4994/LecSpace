@@ -38,19 +38,23 @@ export function AnnouncementsButton({
 function AnnouncementImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   if (!src.trim() || failed) {
     return null;
   }
 
   return (
-    <div className="mt-3 border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-1">
+    <div className="mt-3 overflow-hidden border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="blueprint-thumb max-h-64 w-full object-cover"
+        className="blueprint-thumb block max-h-64 w-full object-cover"
       />
     </div>
   );
@@ -141,16 +145,18 @@ export function BatchAnnouncementsModal({
                 key={item.id}
                 className="border border-[var(--grid-line)] bg-[var(--bg-surface-hover)] p-4"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  {item.isPinned && (
-                    <span className="inline-flex items-center gap-1 bg-[var(--accent)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-fg)]">
-                      <Pin className="h-2.5 w-2.5" />
-                      IMPORTANT
-                    </span>
-                  )}
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                    {item.date}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {item.isPinned && (
+                      <span className="inline-flex items-center gap-1 bg-[var(--accent)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-fg)]">
+                        <Pin className="h-2.5 w-2.5" />
+                        IMPORTANT
+                      </span>
+                    )}
+                    <time className="border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {item.date}
+                    </time>
+                  </div>
                 </div>
 
                 <h3 className="mt-2 font-display text-base font-bold text-[var(--text-primary)]">

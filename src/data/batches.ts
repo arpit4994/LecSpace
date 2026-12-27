@@ -56,11 +56,12 @@ export const batches: Batch[] = [
     announcements: [
       {
         id: "ann-01",
-        title: "Welcome to Spoken English by Anaa Ma'am",
+        title: "No Class at 26 Dec 2026",
         message:
-          "Watch lectures in sequence and download attached class notes PDFs after each session for daily speaking practice.",
-        date: "30 Apr 2026",
+          "No Class",
+        date: "26 Dec 2026",
         isPinned: true,
+        imageUrl: "/announcements/class-update.jpg"
       },
     ],
     chapters: [
