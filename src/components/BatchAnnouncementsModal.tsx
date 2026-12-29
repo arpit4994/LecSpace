@@ -42,8 +42,16 @@ function AnnouncementImage({ src, alt }: { src: string; alt: string }) {
     setFailed(false);
   }, [src]);
 
-  if (!src.trim() || failed) {
+  if (!src.trim()) {
     return null;
+  }
+
+  if (failed) {
+    return (
+      <div className="mt-3 border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+        IMAGE UNAVAILABLE
+      </div>
+    );
   }
 
   return (
@@ -52,6 +60,7 @@ function AnnouncementImage({ src, alt }: { src: string; alt: string }) {
       <img
         src={src}
         alt={alt}
+        loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         className="blueprint-thumb block max-h-64 w-full object-cover"
@@ -80,9 +89,16 @@ export function BatchAnnouncementsModal({
 
   const sortedAnnouncements = useMemo<BatchAnnouncement[]>(() => {
     const list = batch?.announcements ?? [];
-    return [...list].sort(
-      (a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned))
-    );
+    return [...list].sort((a, b) => {
+      const timeA = Date.parse(a.date);
+      const timeB = Date.parse(b.date);
+      const validA = Number.isNaN(timeA) ? 0 : timeA;
+      const validB = Number.isNaN(timeB) ? 0 : timeB;
+      if (validB !== validA) {
+        return validB - validA;
+      }
+      return Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
+    });
   }, [batch]);
 
   if (!batch) return null;

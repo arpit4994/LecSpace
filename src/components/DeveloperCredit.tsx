@@ -64,16 +64,22 @@ export function SiteFooter() {
           className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--grid-line)] px-5 py-6 font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] md:justify-center md:border-r md:border-b-0"
         >
           <Link
+            href="/"
+            className="transition-colors hover:text-[var(--text-primary)]"
+          >
+            EXPLORE BATCHES
+          </Link>
+          <Link
             href="/batch/spoken-english"
             className="transition-colors hover:text-[var(--text-primary)]"
           >
             SPOKEN ENGLISH
           </Link>
           <Link
-            href="/batch/upcoming-batch"
+            href="/batch/spoken-english?tab=Notes"
             className="transition-colors hover:text-[var(--text-primary)]"
           >
-            VIDEO EDITING
+            CLASS NOTES
           </Link>
         </nav>
 

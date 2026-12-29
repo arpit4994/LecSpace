@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { UserMenu } from "./UserMenu";
 import { ThemeToggle } from "./ThemeToggle";
@@ -22,7 +22,12 @@ export function Navbar({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isNotes = searchParams.get("tab") === "Notes";
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname, isNotes]);
 
   useEffect(() => {
     if (variant !== "search") return;
@@ -63,7 +68,7 @@ export function Navbar({
     <header className="sticky top-0 z-40 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)]">
       <div className="mx-auto grid h-14 max-w-5xl grid-cols-[auto_1fr_auto] items-stretch border-x border-[var(--grid-line)]">
         {/* Left Cell: Brand Lockup */}
-        <div className="flex items-center gap-2.5 border-r border-[var(--grid-line)] px-3 sm:gap-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5 border-r border-[var(--grid-line)] px-3 sm:gap-3 sm:px-5">
           <Link
             href="/"
             className="group flex items-center gap-2.5 focus:outline-none"
@@ -82,9 +87,9 @@ export function Navbar({
           </span>
         </div>
 
-        {/* Center Cell: Search or Nav */}
+        {/* Center Cell: Search or Nav (hidden on mobile to prevent crowding) */}
         {variant === "search" ? (
-          <div className="flex items-center border-r border-[var(--grid-line)] px-3 sm:px-5">
+          <div className="flex min-w-0 items-center border-r border-[var(--grid-line)] px-3 sm:px-5">
             <div className="hidden w-full items-center gap-2.5 sm:flex">
               <Search
                 className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
@@ -107,30 +112,82 @@ export function Navbar({
         ) : (
           <nav
             aria-label="Primary"
-            className="flex items-center justify-center gap-1 border-r border-[var(--grid-line)] px-2 sm:gap-4 sm:px-5"
+            className="flex min-w-0 items-center justify-center border-r border-[var(--grid-line)] px-2 sm:px-5"
           >
-            {navLinks.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
-                  item.active
-                    ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
-                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+            <div className="hidden items-center gap-2 sm:flex sm:gap-4">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
+                    item.active
+                      ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                      : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           </nav>
         )}
 
-        {/* Right Cell: Theme Switch + User Chip */}
+        {/* Right Cell: Desktop Theme + User / Mobile Hamburger */}
         <div className="flex shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-4">
-          <ThemeToggle />
+          <div className="hidden sm:flex">
+            <ThemeToggle />
+          </div>
           <UserMenu />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            className="brutal-btn-secondary inline-flex h-8 w-8 items-center justify-center sm:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Menu Drawer */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="border-t border-[var(--grid-line)] bg-[var(--bg-surface-hover)] sm:hidden"
+        >
+          <div className="mx-auto max-w-5xl border-x border-[var(--grid-line)] px-4 py-4">
+            <nav aria-label="Mobile" className="flex flex-col gap-2">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`border px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
+                    item.active
+                      ? "border-[var(--accent)] bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                      : "border-[var(--grid-line)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--grid-line)] pt-3">
+              <span className="border border-[var(--grid-line)] bg-[var(--bg-badge)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                BY ARPIT
+              </span>
+              <ThemeToggle />
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

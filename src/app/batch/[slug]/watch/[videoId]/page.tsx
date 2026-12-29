@@ -32,11 +32,15 @@ export async function generateMetadata({
     : undefined;
 
   if (!batch || !video) {
-    return { title: `Lecture Not Found · ${siteConfig.brandName}` };
+    return {
+      title: `Lecture Not Found · ${siteConfig.brandName}`,
+      description: "The requested lecture could not be found on LecSpace.",
+    };
   }
 
   return {
     title: `${video.title} · ${batch.title} · ${siteConfig.brandName}`,
+    description: `Watch ${video.title} (${video.duration}) from ${batch.title} on ${siteConfig.brandName}.`,
   };
 }
 
@@ -57,8 +61,8 @@ export default async function WatchPage({ params }: WatchPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#181922] text-xs text-zinc-400">
-          Loading...
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+          LOADING...
         </div>
       }
     >

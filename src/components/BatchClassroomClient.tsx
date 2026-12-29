@@ -12,6 +12,7 @@ import {
 import { useBatchProgress } from "@/hooks/useBatchProgress";
 import { useBatchNotes } from "@/hooks/useBatchNotes";
 import { getEffectiveNotesUrl } from "@/lib/notes";
+import { useToast } from "./ToastProvider";
 import { Navbar } from "./Navbar";
 import { BatchArtworkTile } from "./BatchArtworkTile";
 import { SiteFooter } from "./DeveloperCredit";
@@ -71,6 +72,7 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
   const { completedIds, isHydrated, toggleVideoComplete, isCompleted } =
     useBatchProgress(batch.slug);
   const { getStatus } = useBatchNotes(batch.slug);
+  const { showToast } = useToast();
 
   const allVideos = useMemo(() => getAllBatchVideos(batch), [batch]);
   const totalCount = useMemo(() => getBatchVideoCount(batch), [batch]);
@@ -209,10 +211,6 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                   isSelected ||
                   (activeChapterId === "all" &&
                     batch.chapters[0]?.id === chapter.id);
-                const chTotal = chapter.videos.length;
-                const chPdfCount = chapter.videos.filter(
-                  (v) => getStatus(v).hasPdf
-                ).length;
 
                 return (
                   <button
@@ -229,16 +227,9 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                         : "border-[var(--grid-line)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface-hover)]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                        {chapter.code.replace(" - ", " ")}
-                      </p>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        {chPdfCount > 0
-                          ? `${chPdfCount}/${chTotal} PDFS`
-                          : "NO PDF"}
-                      </span>
-                    </div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                      {chapter.code.replace(" - ", " ")}
+                    </p>
                     <p className="mt-1 font-display text-sm font-bold tracking-tight text-[var(--text-primary)]">
                       {chapter.title}
                     </p>
@@ -430,7 +421,14 @@ export function BatchClassroomClient({ batch }: BatchClassroomClientProps) {
                                   aria-label={`Mark ${video.title} as ${
                                     completed ? "incomplete" : "complete"
                                   }`}
-                                  onClick={() => toggleVideoComplete(video.id)}
+                                  onClick={() => {
+                                  toggleVideoComplete(video.id);
+                                  showToast(
+                                    completed
+                                      ? "MARKED AS INCOMPLETE"
+                                      : "MARKED AS COMPLETE"
+                                  );
+                                }}
                                   className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center border border-[var(--grid-line-strong)] transition-colors duration-150 focus:outline-none ${
                                     completed
                                       ? "bg-[var(--accent)]"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useToast } from "./ToastProvider";
 
 type BlueprintTheme = "light" | "dark";
 
@@ -10,6 +11,7 @@ const STORAGE_KEY = "lecspace_theme";
 export function ThemeToggle() {
   const [theme, setTheme] = useState<BlueprintTheme>("light");
   const [mounted, setMounted] = useState(false);
+  const { showToast } = useToast();
 
   useEffect(() => {
     const current =
@@ -32,6 +34,9 @@ export function ThemeToggle() {
     } catch {
       // Ignore storage errors
     }
+    showToast(
+      next === "dark" ? "DARK BLUEPRINT ACTIVE" : "LIGHT BLUEPRINT ACTIVE"
+    );
   };
 
   const activeTheme = mounted ? theme : "light";

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { batches, getBatchBySlug } from "@/data/batches";
+import { batches, getBatchBySlug, getBatchVideoCount } from "@/data/batches";
 import { BatchClassroomClient } from "@/components/BatchClassroomClient";
 import { ComingSoonBatchView } from "@/components/ComingSoonBatchView";
 import { siteConfig } from "@/config/site";
@@ -20,10 +20,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const batch = getBatchBySlug(slug);
   if (!batch) {
-    return { title: `Batch Not Found · ${siteConfig.brandName}` };
+    return {
+      title: `Batch Not Found · ${siteConfig.brandName}`,
+      description: "The requested batch could not be found on LecSpace.",
+    };
   }
+  const videoCount = getBatchVideoCount(batch);
   return {
     title: `${batch.title} · ${siteConfig.brandName}`,
+    description: `${batch.title} — ${videoCount} video lectures, chapters, and class notes on ${siteConfig.brandName}.`,
   };
 }
 
@@ -39,8 +44,8 @@ export default async function BatchPage({ params }: BatchPageProps) {
     return (
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#101118] text-xs text-zinc-400">
-            Loading...
+          <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            LOADING...
           </div>
         }
       >
@@ -52,8 +57,8 @@ export default async function BatchPage({ params }: BatchPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#181922] text-xs text-zinc-400">
-          Loading...
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+          LOADING...
         </div>
       }
     >

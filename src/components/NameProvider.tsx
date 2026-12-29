@@ -13,6 +13,7 @@ import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "fram
 import { ArrowRight, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { DeveloperBadge } from "./DeveloperCredit";
+import { useToast } from "./ToastProvider";
 
 const STORAGE_KEY = "lecspace_user_name";
 
@@ -29,6 +30,7 @@ export function NameProvider({ children }: { children: ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     try {
@@ -58,6 +60,7 @@ export function NameProvider({ children }: { children: ReactNode }) {
     }
     setName(trimmed);
     setIsEditing(false);
+    showToast(`WELCOME, ${trimmed.toUpperCase()}`);
   };
 
   const showWelcome = isHydrated && (!name || isEditing);

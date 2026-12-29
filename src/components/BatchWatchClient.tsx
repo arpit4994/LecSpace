@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import { FileX } from "lucide-react";
+import { Check, Copy, FileX } from "lucide-react";
 import { getAllBatchVideos, type Batch, type Video } from "@/data/batches";
 import { useBatchProgress } from "@/hooks/useBatchProgress";
 import { useBatchNotes } from "@/hooks/useBatchNotes";
 import { getEffectiveNotesUrl } from "@/lib/notes";
+import { useToast } from "./ToastProvider";
 import { Navbar } from "./Navbar";
 import { LiteVideoPlayer } from "./course/LiteVideoPlayer";
 import { SiteFooter } from "./DeveloperCredit";
@@ -21,6 +22,7 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
   const { isHydrated, toggleVideoComplete, setLastWatched, isCompleted } =
     useBatchProgress(batch.slug);
   const { getStatus } = useBatchNotes(batch.slug);
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (isHydrated) {
@@ -74,14 +76,36 @@ export function BatchWatchClient({ batch, video }: BatchWatchClientProps) {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => toggleVideoComplete(video.id)}
-              className={`px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider ${
+              onClick={() => {
+                toggleVideoComplete(video.id);
+                showToast(
+                  completed ? "MARKED AS INCOMPLETE" : "MARKED AS COMPLETE"
+                );
+              }}
+              className={`inline-flex items-center gap-2 px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider ${
                 completed
                   ? "border border-[var(--grid-line-strong)] bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
                   : "brutal-btn-primary"
               }`}
             >
-              {completed ? "COMPLETED" : "MARK AS COMPLETE"}
+              {completed && <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />}
+              <span>{completed ? "COMPLETED" : "MARK AS COMPLETE"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(window.location.href);
+                  showToast("LECTURE LINK COPIED");
+                } catch {
+                  showToast("UNABLE TO COPY LINK", "error");
+                }
+              }}
+              className="brutal-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider"
+            >
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>COPY LINK</span>
             </button>
 
             {notesStatus.hasPdf && notesUrl ? (
