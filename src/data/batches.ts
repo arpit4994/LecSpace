@@ -63,6 +63,15 @@ export const batches: Batch[] = [
         isPinned: true,
         imageUrl: "/announcements/class-update.jpg"
       },
+      {
+        id: "ann-02",
+        title: "Class Schedule Update",
+        message:
+          "Schedule",
+        date: "29 Dec 2026",
+        isPinned: true,
+        imageUrl: "/announcements/class-schedule.jpeg"
+      },
     ],
     chapters: [
       {
